@@ -1,8 +1,8 @@
 {
- "lastRun": "2026-11-28T23:30:38.058Z",
- "dailyRan": false,
- "lastDate": "2026-11-27",
- "equity": 97.8025,
+ "lastRun": "2026-11-29T00:00:50.765Z",
+ "dailyRan": true,
+ "lastDate": "2026-11-28",
+ "equity": 97.7343,
  "cash": 85.8646,
  "open": [
   "compound-governance-token",
