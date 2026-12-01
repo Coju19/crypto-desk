@@ -1,9 +1,9 @@
 {
- "lastRun": "2026-12-01T00:00:54.901Z",
+ "lastRun": "2026-12-01T00:06:01.604Z",
  "dailyRan": true,
  "lastDate": "2026-11-30",
- "equity": 94.6504,
- "cash": 83.5465,
+ "equity": 94.7512,
+ "cash": 83.6929,
  "open": [
   "compound-governance-token",
   "uniswap"
@@ -25,10 +25,10 @@
    "errors": []
   },
   {
-   "at": "2026-12-01T00:00:54.901Z",
+   "at": "2026-12-01T00:06:01.604Z",
    "events": [
     "2026-11-30 open short zcash @ 750.748",
-    "2026-12-01 close short zcash @ 842.97 P/L -2.32"
+    "2026-12-01 close short zcash @ 837.05 P/L -2.17"
    ],
    "errors": []
   }
