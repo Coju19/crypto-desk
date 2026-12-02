@@ -1,8 +1,8 @@
 {
- "lastRun": "2026-12-02T00:06:06.993Z",
- "dailyRan": true,
+ "lastRun": "2026-12-02T00:35:25.856Z",
+ "dailyRan": false,
  "lastDate": "2026-12-01",
- "equity": 93.819,
+ "equity": 93.86,
  "cash": 89.6432,
  "open": [
   "uniswap"
