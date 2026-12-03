@@ -1,11 +1,12 @@
 {
- "lastRun": "2026-12-02T23:30:43.366Z",
- "dailyRan": false,
- "lastDate": "2026-12-01",
- "equity": 94.1466,
- "cash": 89.6432,
+ "lastRun": "2026-12-03T00:00:58.771Z",
+ "dailyRan": true,
+ "lastDate": "2026-12-02",
+ "equity": 94.2086,
+ "cash": 82.1001,
  "open": [
-  "uniswap"
+  "uniswap",
+  "optimism"
  ],
  "errors": [],
  "log": [
@@ -35,6 +36,13 @@
    "at": "2026-12-01T16:00:55.465Z",
    "events": [
     "2026-12-01 close short compound-governance-token @ 18.41 P/L -2.09"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-03T00:00:58.771Z",
+   "events": [
+    "2026-12-02 open short optimism @ 0.0719986"
    ],
    "errors": []
   }

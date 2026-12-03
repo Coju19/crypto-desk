@@ -1,6 +1,6 @@
 {
  "budget": 100,
- "cash": 89.6432417436261,
+ "cash": 82.10006731802147,
  "equity": [
   {
    "d": "2026-11-23",
@@ -37,14 +37,18 @@
   {
    "d": "2026-12-01",
    "v": 93.7639
+  },
+  {
+   "d": "2026-12-02",
+   "v": 93.783
   }
  ],
- "funding": -0.1350766957289532,
- "lastDate": "2026-12-01",
+ "funding": -0.1409863504824343,
+ "lastDate": "2026-12-02",
  "liqs": 0,
  "live": {
-  "at": "2026-12-02T23:30:43.366Z",
-  "v": 94.1466
+  "at": "2026-12-03T00:00:58.771Z",
+  "v": 94.2086
  },
  "pos": {
   "uniswap": {
@@ -55,7 +59,7 @@
    "last": 4.73,
    "lev": 4.957406817331485,
    "liq": 5.698847043813005,
-   "margin": 4.040647943458221,
+   "margin": 4.0465575982117015,
    "openFee": 0.01982962726932594,
    "qty": 4.094492518960549,
    "rules": [
@@ -66,6 +70,27 @@
    "stop": 5.331461021906502,
    "target": 3.8660779561869947,
    "type": "short"
+  },
+  "optimism": {
+   "type": "short",
+   "dir": -1,
+   "lev": 5,
+   "qty": 521.2355653187334,
+   "entry": 0.0719986,
+   "margin": 7.505646194631471,
+   "openFee": 0.037528230973157356,
+   "cost": 7.5431744256046285,
+   "stop": 0.07559853,
+   "target": 0.06479874,
+   "liq": 0.084598355,
+   "date": "2026-12-02",
+   "last": 0.071819,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ]
   }
  },
  "startDate": "2026-11-23",
@@ -209,7 +234,28 @@
     "p50"
    ],
    "live": true
+  },
+  {
+   "date": "2026-12-02",
+   "coin": "optimism",
+   "type": "short",
+   "side": "open",
+   "lev": 5,
+   "price": 0.0719986,
+   "usd": 37.528230973157356,
+   "margin": 7.505646194631471,
+   "fee": 0.037528230973157356,
+   "stop": 0.07559853,
+   "target": 0.06479874,
+   "liqPrice": 0.084598355,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "why": "Strong sell (score -3, RSI 35), so a short at 5.0× that gains if the price keeps falling. $7.51 of margin controls $37.53. Stop $0.0756, target $0.0648, liquidation $0.0846. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
   }
  ],
- "updatedAt": "2026-12-02T23:30:43.366Z"
+ "updatedAt": "2026-12-03T00:00:58.771Z"
 }
