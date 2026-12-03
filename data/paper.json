@@ -47,8 +47,8 @@
  "lastDate": "2026-12-02",
  "liqs": 0,
  "live": {
-  "at": "2026-12-03T09:05:23.876Z",
-  "v": 94.9632
+  "at": "2026-12-03T09:35:25.415Z",
+  "v": 95.5054
  },
  "pos": {
   "uniswap": {
@@ -56,7 +56,7 @@
    "date": "2026-11-24",
    "dir": -1,
    "entry": 4.843,
-   "last": 4.5,
+   "last": 4.46,
    "lev": 4.957406817331485,
    "liq": 5.698847043813005,
    "margin": 4.0465575982117015,
@@ -84,7 +84,7 @@
    "target": 0.06479874,
    "liq": 0.084598355,
    "date": "2026-12-02",
-   "last": 0.072178,
+   "last": 0.071452,
    "rules": [
     "t200",
     "x2050",
@@ -257,5 +257,5 @@
    "why": "Strong sell (score -3, RSI 35), so a short at 5.0× that gains if the price keeps falling. $7.51 of margin controls $37.53. Stop $0.0756, target $0.0648, liquidation $0.0846. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
   }
  ],
- "updatedAt": "2026-12-03T09:05:23.876Z"
+ "updatedAt": "2026-12-03T09:35:25.415Z"
 }
