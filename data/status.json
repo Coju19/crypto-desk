@@ -1,13 +1,10 @@
 {
- "lastRun": "2026-12-04T22:45:32.952Z",
+ "lastRun": "2026-12-04T22:50:34.493Z",
  "dailyRan": false,
  "lastDate": "2026-12-03",
- "equity": 98.5029,
- "cash": 82.1001,
- "open": [
-  "uniswap",
-  "optimism"
- ],
+ "equity": 102.3428,
+ "cash": 102.3428,
+ "open": [],
  "errors": [],
  "log": [
   {
@@ -43,6 +40,14 @@
    "at": "2026-12-03T00:06:07.121Z",
    "events": [
     "2026-12-02 open short optimism @ 0.0719986"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-04T22:50:34.493Z",
+   "events": [
+    "2026-12-04 close short uniswap @ 3.66 P/L 4.86",
+    "2026-12-04 close short optimism @ 0.064558 P/L 3.82"
    ],
    "errors": []
   }

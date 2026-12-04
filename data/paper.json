@@ -1,6 +1,6 @@
 {
  "budget": 100,
- "cash": 82.10006731802147,
+ "cash": 102.342779293966,
  "equity": [
   {
    "d": "2026-11-23",
@@ -51,52 +51,10 @@
  "lastDate": "2026-12-03",
  "liqs": 0,
  "live": {
-  "at": "2026-12-04T22:45:32.952Z",
-  "v": 98.5029
+  "at": "2026-12-04T22:50:34.493Z",
+  "v": 102.3428
  },
- "pos": {
-  "uniswap": {
-   "cost": 4.019829627269326,
-   "date": "2026-11-24",
-   "dir": -1,
-   "entry": 4.843,
-   "last": 3.99,
-   "lev": 4.957406817331485,
-   "liq": 5.698847043813005,
-   "margin": 4.052375397120012,
-   "openFee": 0.01982962726932594,
-   "qty": 4.094492518960549,
-   "rules": [
-    "t200",
-    "x2050",
-    "p50"
-   ],
-   "stop": 5.331461021906502,
-   "target": 3.8660779561869947,
-   "type": "short"
-  },
-  "optimism": {
-   "type": "short",
-   "dir": -1,
-   "lev": 5,
-   "qty": 521.2355653187334,
-   "entry": 0.0719986,
-   "margin": 7.516882349828867,
-   "openFee": 0.037528230973157356,
-   "cost": 7.5431744256046285,
-   "stop": 0.07559853,
-   "target": 0.06479874,
-   "liq": 0.084598355,
-   "date": "2026-12-02",
-   "last": 0.069426,
-   "rules": [
-    "t200",
-    "x2050",
-    "p50",
-    "whale"
-   ]
-  }
- },
+ "pos": {},
  "startDate": "2026-11-23",
  "trades": [
   {
@@ -259,7 +217,48 @@
     "whale"
    ],
    "why": "Strong sell (score -3, RSI 35), so a short at 5.0× that gains if the price keeps falling. $7.51 of margin controls $37.53. Stop $0.0756, target $0.0648, liquidation $0.0846. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
+  },
+  {
+   "date": "2026-12-04",
+   "coin": "uniswap",
+   "type": "short",
+   "side": "close",
+   "lev": 4.957406817331485,
+   "price": 3.66,
+   "usd": 14.98584261939561,
+   "fee": 0.01498584261939561,
+   "pnl": 4.861344577161619,
+   "liq": false,
+   "days": 10,
+   "why": "Target reached: price $3.66 (live check 22:50 UTC)",
+   "rules": [
+    "t200",
+    "x2050",
+    "p50"
+   ],
+   "live": true
+  },
+  {
+   "date": "2026-12-04",
+   "coin": "optimism",
+   "type": "short",
+   "side": "close",
+   "lev": 5,
+   "price": 0.064558,
+   "usd": 33.64992562584679,
+   "fee": 0.03364992562584679,
+   "pnl": 3.8183633459089554,
+   "liq": false,
+   "days": 2,
+   "why": "Target reached: price $0.0646 (live check 22:50 UTC)",
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "live": true
   }
  ],
- "updatedAt": "2026-12-04T22:45:32.952Z"
+ "updatedAt": "2026-12-04T22:50:34.493Z"
 }
