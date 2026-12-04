@@ -41,14 +41,18 @@
   {
    "d": "2026-12-02",
    "v": 93.783
+  },
+  {
+   "d": "2026-12-03",
+   "v": 94.1807
   }
  ],
- "funding": -0.1409863504824343,
- "lastDate": "2026-12-02",
+ "funding": -0.15804030458814095,
+ "lastDate": "2026-12-03",
  "liqs": 0,
  "live": {
-  "at": "2026-12-03T23:30:42.278Z",
-  "v": 94.3782
+  "at": "2026-12-04T00:00:55.460Z",
+  "v": 94.2749
  },
  "pos": {
   "uniswap": {
@@ -59,7 +63,7 @@
    "last": 4.54,
    "lev": 4.957406817331485,
    "liq": 5.698847043813005,
-   "margin": 4.0465575982117015,
+   "margin": 4.052375397120012,
    "openFee": 0.01982962726932594,
    "qty": 4.094492518960549,
    "rules": [
@@ -77,14 +81,14 @@
    "lev": 5,
    "qty": 521.2355653187334,
    "entry": 0.0719986,
-   "margin": 7.505646194631471,
+   "margin": 7.516882349828867,
    "openFee": 0.037528230973157356,
    "cost": 7.5431744256046285,
    "stop": 0.07559853,
    "target": 0.06479874,
    "liq": 0.084598355,
    "date": "2026-12-02",
-   "last": 0.072986,
+   "last": 0.073217,
    "rules": [
     "t200",
     "x2050",
@@ -257,5 +261,5 @@
    "why": "Strong sell (score -3, RSI 35), so a short at 5.0× that gains if the price keeps falling. $7.51 of margin controls $37.53. Stop $0.0756, target $0.0648, liquidation $0.0846. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
   }
  ],
- "updatedAt": "2026-12-03T23:30:42.278Z"
+ "updatedAt": "2026-12-04T00:00:55.460Z"
 }
