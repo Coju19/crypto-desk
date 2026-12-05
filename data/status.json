@@ -1,9 +1,9 @@
 {
- "lastRun": "2026-12-04T23:30:40.321Z",
- "dailyRan": false,
- "lastDate": "2026-12-03",
- "equity": 102.3428,
- "cash": 102.3428,
+ "lastRun": "2026-12-05T00:00:52.744Z",
+ "dailyRan": true,
+ "lastDate": "2026-12-04",
+ "equity": 114.1114,
+ "cash": 114.1114,
  "open": [],
  "errors": [],
  "log": [
@@ -48,6 +48,16 @@
    "events": [
     "2026-12-04 close short uniswap @ 3.66 P/L 4.86",
     "2026-12-04 close short optimism @ 0.064558 P/L 3.82"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-05T00:00:52.744Z",
+   "events": [
+    "2026-12-04 open short dogecoin @ 0.0564301",
+    "2026-12-04 open short chainlink @ 8.60051",
+    "2026-12-05 close short dogecoin @ 0.04688819 P/L 6.85",
+    "2026-12-05 close short chainlink @ 7.55 P/L 4.92"
    ],
    "errors": []
   }

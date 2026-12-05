@@ -1,6 +1,6 @@
 {
  "budget": 100,
- "cash": 102.342779293966,
+ "cash": 114.1114117577149,
  "equity": [
   {
    "d": "2026-11-23",
@@ -45,14 +45,18 @@
   {
    "d": "2026-12-03",
    "v": 94.1807
+  },
+  {
+   "d": "2026-12-04",
+   "v": 102.2609
   }
  ],
  "funding": -0.15804030458814095,
- "lastDate": "2026-12-03",
+ "lastDate": "2026-12-04",
  "liqs": 0,
  "live": {
-  "at": "2026-12-04T23:30:40.321Z",
-  "v": 102.3428
+  "at": "2026-12-05T00:00:52.744Z",
+  "v": 114.1114
  },
  "pos": {},
  "startDate": "2026-11-23",
@@ -258,7 +262,91 @@
     "whale"
    ],
    "live": true
+  },
+  {
+   "date": "2026-12-04",
+   "coin": "dogecoin",
+   "type": "short",
+   "side": "open",
+   "lev": 5,
+   "price": 0.0564301,
+   "usd": 40.937111717586404,
+   "margin": 8.18742234351728,
+   "fee": 0.040937111717586405,
+   "stop": 0.059251605,
+   "target": 0.05078709,
+   "liqPrice": 0.0663053675,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "why": "Strong sell (score -3, RSI 36), so a short at 5.0× that gains if the price keeps falling. $8.19 of margin controls $40.94. Stop $0.0593, target $0.0508, liquidation $0.0663. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
+  },
+  {
+   "date": "2026-12-04",
+   "coin": "chainlink",
+   "type": "short",
+   "side": "open",
+   "lev": 5,
+   "price": 8.60051,
+   "usd": 40.92073687289937,
+   "margin": 8.184147374579874,
+   "fee": 0.04092073687289937,
+   "stop": 9.030535500000001,
+   "target": 7.740459,
+   "liqPrice": 10.105599250000001,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "why": "Strong sell (score -3, RSI 35), so a short at 5.0× that gains if the price keeps falling. $8.18 of margin controls $40.92. Stop $9.03, target $7.74, liquidation $10.11. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
+  },
+  {
+   "date": "2026-12-05",
+   "coin": "dogecoin",
+   "type": "short",
+   "side": "close",
+   "lev": 5,
+   "price": 0.04688819,
+   "usd": 34.01495074907572,
+   "fee": 0.03401495074907573,
+   "pnl": 6.84720890604402,
+   "liq": false,
+   "days": 1,
+   "why": "Target reached: price $0.0469 (live check 00:00 UTC)",
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "live": true
+  },
+  {
+   "date": "2026-12-05",
+   "coin": "chainlink",
+   "type": "short",
+   "side": "close",
+   "lev": 5,
+   "price": 7.55,
+   "usd": 35.92247010821338,
+   "fee": 0.03592247010821338,
+   "pnl": 4.92142355770488,
+   "liq": false,
+   "days": 1,
+   "why": "Target reached: price $7.55 (live check 00:00 UTC)",
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "live": true
   }
  ],
- "updatedAt": "2026-12-04T23:30:40.321Z"
+ "updatedAt": "2026-12-05T00:00:52.744Z"
 }
