@@ -1,9 +1,9 @@
 {
- "lastRun": "2026-12-05T00:00:52.744Z",
+ "lastRun": "2026-12-05T00:06:00.568Z",
  "dailyRan": true,
  "lastDate": "2026-12-04",
- "equity": 114.1114,
- "cash": 114.1114,
+ "equity": 114.4993,
+ "cash": 114.4993,
  "open": [],
  "errors": [],
  "log": [
@@ -52,12 +52,12 @@
    "errors": []
   },
   {
-   "at": "2026-12-05T00:00:52.744Z",
+   "at": "2026-12-05T00:06:00.568Z",
    "events": [
     "2026-12-04 open short dogecoin @ 0.0564301",
     "2026-12-04 open short chainlink @ 8.60051",
-    "2026-12-05 close short dogecoin @ 0.04688819 P/L 6.85",
-    "2026-12-05 close short chainlink @ 7.55 P/L 4.92"
+    "2026-12-05 close short dogecoin @ 0.04655075 P/L 7.09",
+    "2026-12-05 close short chainlink @ 7.52 P/L 5.06"
    ],
    "errors": []
   }
