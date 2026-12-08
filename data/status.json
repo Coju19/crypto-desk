@@ -1,12 +1,10 @@
 {
- "lastRun": "2026-12-08T11:05:25.100Z",
+ "lastRun": "2026-12-08T11:20:29.250Z",
  "dailyRan": false,
  "lastDate": "2026-12-07",
- "equity": 112.235,
- "cash": 108.2098,
- "open": [
-  "aave"
- ],
+ "equity": 111.9847,
+ "cash": 111.9847,
+ "open": [],
  "errors": [],
  "log": [
   {
@@ -67,6 +65,13 @@
    "at": "2026-12-08T00:05:55.368Z",
    "events": [
     "2026-12-07 open short aave @ 85.2373"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-08T11:20:29.250Z",
+   "events": [
+    "2026-12-08 close short aave @ 91.91 P/L -2.51"
    ],
    "errors": []
   }
