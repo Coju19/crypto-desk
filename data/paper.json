@@ -67,8 +67,8 @@
  "lastDate": "2026-12-07",
  "liqs": 0,
  "live": {
-  "at": "2026-12-08T00:35:21.042Z",
-  "v": 114.4414
+  "at": "2026-12-08T01:05:24.225Z",
+  "v": 114.6579
  },
  "pos": {
   "aave": {
@@ -84,7 +84,7 @@
    "target": 72.76140298248569,
    "liq": 100.1538275,
    "date": "2026-12-07",
-   "last": 85.31,
+   "last": 84.72,
    "rules": [
     "t200",
     "x2050",
@@ -401,5 +401,5 @@
    "why": "Strong sell (score -3, RSI 36), so a short at 5.0× that gains if the price keeps falling. $6.26 of margin controls $31.29. Stop $91.48, target $72.76, liquidation $100.15. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg."
   }
  ],
- "updatedAt": "2026-12-08T00:35:21.042Z"
+ "updatedAt": "2026-12-08T01:05:24.225Z"
 }
