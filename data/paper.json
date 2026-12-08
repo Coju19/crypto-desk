@@ -1,6 +1,6 @@
 {
  "budget": 100,
- "cash": 114.49933280719584,
+ "cash": 108.20982141644379,
  "equity": [
   {
    "d": "2026-11-23",
@@ -57,16 +57,41 @@
   {
    "d": "2026-12-06",
    "v": 114.4993
+  },
+  {
+   "d": "2026-12-07",
+   "v": 114.468
   }
  ],
  "funding": -0.15804030458814095,
- "lastDate": "2026-12-06",
+ "lastDate": "2026-12-07",
  "liqs": 0,
  "live": {
-  "at": "2026-12-07T23:30:47.639Z",
-  "v": 114.4993
+  "at": "2026-12-08T00:00:52.139Z",
+  "v": 114.5405
  },
- "pos": {},
+ "pos": {
+  "aave": {
+   "type": "short",
+   "dir": -1,
+   "lev": 5,
+   "qty": 0.36710573242615174,
+   "entry": 85.2373,
+   "margin": 6.258220289305525,
+   "openFee": 0.03129110144652763,
+   "cost": 6.289511390752053,
+   "stop": 91.47524850875716,
+   "target": 72.76140298248569,
+   "liq": 100.1538275,
+   "date": "2026-12-07",
+   "last": 85.04,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50"
+   ]
+  }
+ },
  "startDate": "2026-11-23",
  "trades": [
   {
@@ -354,7 +379,27 @@
     "whale"
    ],
    "live": true
+  },
+  {
+   "date": "2026-12-07",
+   "coin": "aave",
+   "type": "short",
+   "side": "open",
+   "lev": 5,
+   "price": 85.2373,
+   "usd": 31.291101446527627,
+   "margin": 6.258220289305525,
+   "fee": 0.03129110144652763,
+   "stop": 91.47524850875716,
+   "target": 72.76140298248569,
+   "liqPrice": 100.1538275,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50"
+   ],
+   "why": "Strong sell (score -3, RSI 36), so a short at 5.0× that gains if the price keeps falling. $6.26 of margin controls $31.29. Stop $91.48, target $72.76, liquidation $100.15. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg."
   }
  ],
- "updatedAt": "2026-12-07T23:30:47.639Z"
+ "updatedAt": "2026-12-08T00:00:52.139Z"
 }

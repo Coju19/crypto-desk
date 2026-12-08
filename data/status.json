@@ -1,10 +1,12 @@
 {
- "lastRun": "2026-12-07T23:30:47.639Z",
- "dailyRan": false,
- "lastDate": "2026-12-06",
- "equity": 114.4993,
- "cash": 114.4993,
- "open": [],
+ "lastRun": "2026-12-08T00:00:52.139Z",
+ "dailyRan": true,
+ "lastDate": "2026-12-07",
+ "equity": 114.5405,
+ "cash": 108.2098,
+ "open": [
+  "aave"
+ ],
  "errors": [],
  "log": [
   {
@@ -58,6 +60,13 @@
     "2026-12-04 open short chainlink @ 8.60051",
     "2026-12-05 close short dogecoin @ 0.04655075 P/L 7.09",
     "2026-12-05 close short chainlink @ 7.52 P/L 5.06"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-08T00:00:52.139Z",
+   "events": [
+    "2026-12-07 open short aave @ 85.2373"
    ],
    "errors": []
   }
