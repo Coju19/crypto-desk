@@ -1,10 +1,15 @@
 {
- "lastRun": "2026-12-10T23:30:45.521Z",
- "dailyRan": false,
- "lastDate": "2026-12-09",
- "equity": 111.9847,
- "cash": 111.9847,
- "open": [],
+ "lastRun": "2026-12-11T00:01:00.781Z",
+ "dailyRan": true,
+ "lastDate": "2026-12-10",
+ "equity": 119.5277,
+ "cash": 83.8563,
+ "open": [
+  "ethereum",
+  "solana",
+  "sui",
+  "ethena"
+ ],
  "errors": [],
  "log": [
   {
@@ -72,6 +77,16 @@
    "at": "2026-12-08T11:20:29.250Z",
    "events": [
     "2026-12-08 close short aave @ 91.91 P/L -2.51"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-11T00:01:00.781Z",
+   "events": [
+    "2026-12-10 open short ethereum @ 1510",
+    "2026-12-10 open short solana @ 62.3621",
+    "2026-12-10 open short sui @ 0.600413",
+    "2026-12-10 open short ethena @ 0.100426"
    ],
    "errors": []
   }

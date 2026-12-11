@@ -1,6 +1,6 @@
 {
  "budget": 100,
- "cash": 111.98471459712205,
+ "cash": 83.85631733583118,
  "equity": [
   {
    "d": "2026-11-23",
@@ -69,16 +69,105 @@
   {
    "d": "2026-12-09",
    "v": 111.9847
+  },
+  {
+   "d": "2026-12-10",
+   "v": 111.8473
   }
  ],
  "funding": -0.15804030458814095,
- "lastDate": "2026-12-09",
+ "lastDate": "2026-12-10",
  "liqs": 0,
  "live": {
-  "at": "2026-12-10T23:30:45.521Z",
-  "v": 111.9847
+  "at": "2026-12-11T00:01:00.781Z",
+  "v": 119.5277
  },
- "pos": {},
+ "pos": {
+  "ethereum": {
+   "type": "short",
+   "dir": -1,
+   "lev": 5,
+   "qty": 0.025662532403257308,
+   "entry": 1510,
+   "margin": 7.750084785783708,
+   "openFee": 0.03875042392891854,
+   "cost": 7.7888352097126266,
+   "stop": 1597.274874386838,
+   "target": 1335.450251226324,
+   "liq": 1774.25,
+   "date": "2026-12-10",
+   "last": 1448.6,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ]
+  },
+  "solana": {
+   "type": "short",
+   "dir": -1,
+   "lev": 5,
+   "qty": 0.5462656198624966,
+   "entry": 62.3621,
+   "margin": 6.8132542424853995,
+   "openFee": 0.034066271212426995,
+   "cost": 6.847320513697826,
+   "stop": 66.4606908723808,
+   "target": 54.16491825523842,
+   "liq": 73.2754675,
+   "date": "2026-12-10",
+   "last": 57.96,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ]
+  },
+  "sui": {
+   "type": "short",
+   "dir": -1,
+   "lev": 5,
+   "qty": 74.55661213330205,
+   "entry": 0.600413,
+   "margin": 8.952951832158456,
+   "openFee": 0.04476475916079228,
+   "cost": 8.997716591319248,
+   "stop": 0.63043365,
+   "target": 0.5403717,
+   "liq": 0.705485275,
+   "date": "2026-12-10",
+   "last": 0.570429,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ]
+  },
+  "ethena": {
+   "type": "short",
+   "dir": -1,
+   "lev": 4.433746599870254,
+   "qty": 197.55462577787057,
+   "entry": 0.100426,
+   "margin": 4.474685325712796,
+   "openFee": 0.01983962084836843,
+   "cost": 4.494524946561165,
+   "stop": 0.11175118489023919,
+   "target": 0.07777563021952161,
+   "liq": 0.12056571978047839,
+   "date": "2026-12-10",
+   "last": 0.093013,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ]
+  }
+ },
  "startDate": "2026-11-23",
  "trades": [
   {
@@ -406,7 +495,91 @@
     "p50"
    ],
    "live": true
+  },
+  {
+   "date": "2026-12-10",
+   "coin": "ethereum",
+   "type": "short",
+   "side": "open",
+   "lev": 5,
+   "price": 1510,
+   "usd": 38.750423928918536,
+   "margin": 7.750084785783708,
+   "fee": 0.03875042392891854,
+   "stop": 1597.274874386838,
+   "target": 1335.450251226324,
+   "liqPrice": 1774.25,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "why": "Strong sell (score -3, RSI 37), so a short at 5.0× that gains if the price keeps falling. $7.75 of margin controls $38.75. Stop $1,597, target $1,335, liquidation $1,774. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
+  },
+  {
+   "date": "2026-12-10",
+   "coin": "solana",
+   "type": "short",
+   "side": "open",
+   "lev": 5,
+   "price": 62.3621,
+   "usd": 34.066271212427,
+   "margin": 6.8132542424853995,
+   "fee": 0.034066271212426995,
+   "stop": 66.4606908723808,
+   "target": 54.16491825523842,
+   "liqPrice": 73.2754675,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "why": "Strong sell (score -4, RSI 36), so a short at 5.0× that gains if the price keeps falling. $6.81 of margin controls $34.07. Stop $66.46, target $54.16, liquidation $73.28. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
+  },
+  {
+   "date": "2026-12-10",
+   "coin": "sui",
+   "type": "short",
+   "side": "open",
+   "lev": 5,
+   "price": 0.600413,
+   "usd": 44.76475916079228,
+   "margin": 8.952951832158456,
+   "fee": 0.04476475916079228,
+   "stop": 0.63043365,
+   "target": 0.5403717,
+   "liqPrice": 0.705485275,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "why": "Strong sell (score -3, RSI 35), so a short at 5.0× that gains if the price keeps falling. $8.95 of margin controls $44.76. Stop $0.6304, target $0.5404, liquidation $0.7055. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
+  },
+  {
+   "date": "2026-12-10",
+   "coin": "ethena",
+   "type": "short",
+   "side": "open",
+   "lev": 4.433746599870254,
+   "price": 0.100426,
+   "usd": 19.83962084836843,
+   "margin": 4.474685325712796,
+   "fee": 0.01983962084836843,
+   "stop": 0.11175118489023919,
+   "target": 0.07777563021952161,
+   "liqPrice": 0.12056571978047839,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "why": "Strong sell (score -3, RSI 44), so a short at 4.4× that gains if the price keeps falling. $4.47 of margin controls $19.84. Stop $0.1118, target $0.0778, liquidation $0.1206. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
   }
  ],
- "updatedAt": "2026-12-10T23:30:45.521Z"
+ "updatedAt": "2026-12-11T00:01:00.781Z"
 }
