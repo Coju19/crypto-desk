@@ -79,8 +79,8 @@
  "lastDate": "2026-12-10",
  "liqs": 0,
  "live": {
-  "at": "2026-12-11T06:40:31.641Z",
-  "v": 119.3944
+  "at": "2026-12-11T07:10:28.333Z",
+  "v": 119.5812
  },
  "pos": {
   "ethereum": {
@@ -96,7 +96,7 @@
    "target": 1335.450251226324,
    "liq": 1774.25,
    "date": "2026-12-10",
-   "last": 1447.69,
+   "last": 1446.19,
    "rules": [
     "t200",
     "x2050",
@@ -117,7 +117,7 @@
    "target": 54.16491825523842,
    "liq": 73.2754675,
    "date": "2026-12-10",
-   "last": 57.76,
+   "last": 57.57,
    "rules": [
     "t200",
     "x2050",
@@ -138,7 +138,7 @@
    "target": 0.5403717,
    "liq": 0.705485275,
    "date": "2026-12-10",
-   "last": 0.572986,
+   "last": 0.57109,
    "rules": [
     "t200",
     "x2050",
@@ -159,7 +159,7 @@
    "target": 0.07777563021952161,
    "liq": 0.12056571978047839,
    "date": "2026-12-10",
-   "last": 0.093394,
+   "last": 0.093884,
    "rules": [
     "t200",
     "x2050",
@@ -581,5 +581,5 @@
    "why": "Strong sell (score -3, RSI 44), so a short at 4.4× that gains if the price keeps falling. $4.47 of margin controls $19.84. Stop $0.1118, target $0.0778, liquidation $0.1206. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
   }
  ],
- "updatedAt": "2026-12-11T06:40:31.641Z"
+ "updatedAt": "2026-12-11T07:10:28.333Z"
 }
