@@ -1,8 +1,8 @@
 {
- "lastRun": "2026-12-11T00:01:00.781Z",
+ "lastRun": "2026-12-11T00:07:49.863Z",
  "dailyRan": true,
  "lastDate": "2026-12-10",
- "equity": 119.5277,
+ "equity": 119.4923,
  "cash": 83.8563,
  "open": [
   "ethereum",
@@ -81,7 +81,7 @@
    "errors": []
   },
   {
-   "at": "2026-12-11T00:01:00.781Z",
+   "at": "2026-12-11T00:07:49.863Z",
    "events": [
     "2026-12-10 open short ethereum @ 1510",
     "2026-12-10 open short solana @ 62.3621",
