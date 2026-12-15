@@ -1,15 +1,17 @@
 {
- "lastRun": "2026-12-14T23:30:41.789Z",
- "dailyRan": false,
- "lastDate": "2026-12-13",
- "equity": 124.2265,
- "cash": 75.8116,
+ "lastRun": "2026-12-15T00:00:53.348Z",
+ "dailyRan": true,
+ "lastDate": "2026-12-14",
+ "equity": 127.3081,
+ "cash": 64.7185,
  "open": [
   "ethereum",
   "solana",
   "sui",
   "ethena",
-  "avalanche-2"
+  "avalanche-2",
+  "uniswap",
+  "zcash"
  ],
  "errors": [],
  "log": [
@@ -95,6 +97,14 @@
    "at": "2026-12-14T00:06:03.981Z",
    "events": [
     "2026-12-13 open short avalanche-2 @ 5.71682"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-15T00:00:53.348Z",
+   "events": [
+    "2026-12-14 open short uniswap @ 3.95723",
+    "2026-12-14 open short zcash @ 722.604"
    ],
    "errors": []
   }

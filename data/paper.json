@@ -1,6 +1,6 @@
 {
  "budget": 100,
- "cash": 75.81158258178422,
+ "cash": 64.71848992904188,
  "equity": [
   {
    "d": "2026-11-23",
@@ -85,14 +85,18 @@
   {
    "d": "2026-12-13",
    "v": 118.4726
+  },
+  {
+   "d": "2026-12-14",
+   "v": 117.1075
   }
  ],
- "funding": -0.27539532829255453,
- "lastDate": "2026-12-13",
+ "funding": -0.32707410970122547,
+ "lastDate": "2026-12-14",
  "liqs": 0,
  "live": {
-  "at": "2026-12-14T23:30:41.789Z",
-  "v": 124.2265
+  "at": "2026-12-15T00:00:53.348Z",
+  "v": 127.3081
  },
  "pos": {
   "ethereum": {
@@ -101,14 +105,14 @@
    "lev": 5,
    "qty": 0.025662532403257308,
    "entry": 1510,
-   "margin": 7.783618735425951,
+   "margin": 7.794928906344441,
    "openFee": 0.03875042392891854,
    "cost": 7.7888352097126266,
    "stop": 1597.274874386838,
    "target": 1335.450251226324,
    "liq": 1774.25,
    "date": "2026-12-10",
-   "last": 1382.61,
+   "last": 1383.51,
    "rules": [
     "t200",
     "x2050",
@@ -122,14 +126,14 @@
    "lev": 5,
    "qty": 0.5462656198624966,
    "entry": 62.3621,
-   "margin": 6.8414977100386825,
+   "margin": 6.850908959867985,
    "openFee": 0.034066271212426995,
    "cost": 6.847320513697826,
    "stop": 66.4606908723808,
    "target": 54.16491825523842,
    "liq": 73.2754675,
    "date": "2026-12-10",
-   "last": 55.51,
+   "last": 55.84,
    "rules": [
     "t200",
     "x2050",
@@ -143,14 +147,14 @@
    "lev": 5,
    "qty": 74.55661213330205,
    "entry": 0.600413,
-   "margin": 8.991559616821347,
+   "margin": 9.004472389614484,
    "openFee": 0.04476475916079228,
    "cost": 8.997716591319248,
    "stop": 0.63043365,
    "target": 0.5403717,
    "liq": 0.705485275,
    "date": "2026-12-10",
-   "last": 0.550684,
+   "last": 0.552404,
    "rules": [
     "t200",
     "x2050",
@@ -164,14 +168,14 @@
    "lev": 4.433746599870254,
    "qty": 197.55462577787057,
    "entry": 0.100426,
-   "margin": 4.491655147558793,
+   "margin": 4.497636548474395,
    "openFee": 0.01983962084836843,
    "cost": 4.494524946561165,
    "stop": 0.11175118489023919,
    "target": 0.07777563021952161,
    "liq": 0.12056571978047839,
    "date": "2026-12-10",
-   "last": 0.098684,
+   "last": 0.099005,
    "rules": [
     "t200",
     "x2050",
@@ -185,14 +189,56 @@
    "lev": 5,
    "qty": 7.0010173471061545,
    "entry": 5.71682,
-   "margin": 8.00471119805668,
+   "margin": 8.01677438500882,
    "openFee": 0.040023555990283406,
    "cost": 8.044734754046964,
    "stop": 6.053399549187107,
    "target": 5.043660901625786,
    "liq": 6.7172635000000005,
    "date": "2026-12-13",
-   "last": 5.54,
+   "last": 5.56,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ]
+  },
+  "uniswap": {
+   "type": "short",
+   "dir": -1,
+   "lev": 5,
+   "qty": 8.03244624567429,
+   "entry": 3.95723,
+   "margin": 6.357247451353934,
+   "openFee": 0.03178623725676967,
+   "cost": 6.389033688610704,
+   "stop": 4.254941051723124,
+   "target": 3.361807896553751,
+   "liq": 4.6497452500000005,
+   "date": "2026-12-14",
+   "last": 3.8,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ]
+  },
+  "zcash": {
+   "type": "short",
+   "dir": -1,
+   "lev": 4.054846221011005,
+   "qty": 0.026289925006424558,
+   "entry": 722.604,
+   "margin": 4.685061759162298,
+   "openFee": 0.018997204969342412,
+   "cost": 4.70405896413164,
+   "stop": 811.7077490220569,
+   "target": 544.3965019558864,
+   "liq": 882.7463980441137,
+   "date": "2026-12-14",
+   "last": 633.11,
    "rules": [
     "t200",
     "x2050",
@@ -633,7 +679,49 @@
     "whale"
    ],
    "why": "Strong sell (score -3, RSI 36), so a short at 5.0× that gains if the price keeps falling. $8.00 of margin controls $40.02. Stop $6.05, target $5.04, liquidation $6.72. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
+  },
+  {
+   "date": "2026-12-14",
+   "coin": "uniswap",
+   "type": "short",
+   "side": "open",
+   "lev": 5,
+   "price": 3.95723,
+   "usd": 31.78623725676967,
+   "margin": 6.357247451353934,
+   "fee": 0.03178623725676967,
+   "stop": 4.254941051723124,
+   "target": 3.361807896553751,
+   "liqPrice": 4.6497452500000005,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "why": "Strong sell (score -3, RSI 37), so a short at 5.0× that gains if the price keeps falling. $6.36 of margin controls $31.79. Stop $4.25, target $3.36, liquidation $4.65. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
+  },
+  {
+   "date": "2026-12-14",
+   "coin": "zcash",
+   "type": "short",
+   "side": "open",
+   "lev": 4.054846221011005,
+   "price": 722.604,
+   "usd": 18.997204969342413,
+   "margin": 4.685061759162298,
+   "fee": 0.018997204969342412,
+   "stop": 811.7077490220569,
+   "target": 544.3965019558864,
+   "liqPrice": 882.7463980441137,
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "why": "Strong sell (score -3, RSI 41), so a short at 4.1× that gains if the price keeps falling. $4.69 of margin controls $19.00. Stop $811.71, target $544.40, liquidation $882.75. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
   }
  ],
- "updatedAt": "2026-12-14T23:30:41.789Z"
+ "updatedAt": "2026-12-15T00:00:53.348Z"
 }
