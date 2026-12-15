@@ -1,6 +1,6 @@
 {
  "budget": 100,
- "cash": 64.71848992904188,
+ "cash": 78.1762927309517,
  "equity": [
   {
    "d": "2026-11-23",
@@ -95,8 +95,8 @@
  "lastDate": "2026-12-14",
  "liqs": 0,
  "live": {
-  "at": "2026-12-15T04:00:47.204Z",
-  "v": 128.8313
+  "at": "2026-12-15T04:05:24.061Z",
+  "v": 129.2746
  },
  "pos": {
   "ethereum": {
@@ -112,7 +112,7 @@
    "target": 1335.450251226324,
    "liq": 1774.25,
    "date": "2026-12-10",
-   "last": 1379.38,
+   "last": 1379.46,
    "rules": [
     "t200",
     "x2050",
@@ -133,28 +133,7 @@
    "target": 54.16491825523842,
    "liq": 73.2754675,
    "date": "2026-12-10",
-   "last": 55.22,
-   "rules": [
-    "t200",
-    "x2050",
-    "p50",
-    "whale"
-   ]
-  },
-  "sui": {
-   "type": "short",
-   "dir": -1,
-   "lev": 5,
-   "qty": 74.55661213330205,
-   "entry": 0.600413,
-   "margin": 9.004472389614484,
-   "openFee": 0.04476475916079228,
-   "cost": 8.997716591319248,
-   "stop": 0.63043365,
-   "target": 0.5403717,
-   "liq": 0.705485275,
-   "date": "2026-12-10",
-   "last": 0.542006,
+   "last": 55.16,
    "rules": [
     "t200",
     "x2050",
@@ -175,7 +154,7 @@
    "target": 0.07777563021952161,
    "liq": 0.12056571978047839,
    "date": "2026-12-10",
-   "last": 0.100181,
+   "last": 0.099916,
    "rules": [
     "t200",
     "x2050",
@@ -196,7 +175,7 @@
    "target": 5.043660901625786,
    "liq": 6.7172635000000005,
    "date": "2026-12-13",
-   "last": 5.52,
+   "last": 5.51,
    "rules": [
     "t200",
     "x2050",
@@ -217,7 +196,7 @@
    "target": 3.361807896553751,
    "liq": 4.6497452500000005,
    "date": "2026-12-14",
-   "last": 3.78,
+   "last": 3.77,
    "rules": [
     "t200",
     "x2050",
@@ -238,7 +217,7 @@
    "target": 544.3965019558864,
    "liq": 882.7463980441137,
    "date": "2026-12-14",
-   "last": 629.5,
+   "last": 625.27,
    "rules": [
     "t200",
     "x2050",
@@ -721,7 +700,28 @@
     "whale"
    ],
    "why": "Strong sell (score -3, RSI 41), so a short at 4.1× that gains if the price keeps falling. $4.69 of margin controls $19.00. Stop $811.71, target $544.40, liquidation $882.75. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
+  },
+  {
+   "date": "2026-12-15",
+   "coin": "sui",
+   "type": "short",
+   "side": "close",
+   "lev": 5,
+   "price": 0.540142,
+   "usd": 40.271157590906036,
+   "fee": 0.040271157590906034,
+   "pnl": 4.460086210590575,
+   "liq": false,
+   "days": 5,
+   "why": "Target reached: price $0.5401 (live check 04:05 UTC)",
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ],
+   "live": true
   }
  ],
- "updatedAt": "2026-12-15T04:00:47.204Z"
+ "updatedAt": "2026-12-15T04:05:24.061Z"
 }
