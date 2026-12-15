@@ -95,8 +95,8 @@
  "lastDate": "2026-12-14",
  "liqs": 0,
  "live": {
-  "at": "2026-12-15T02:30:41.211Z",
-  "v": 128.3146
+  "at": "2026-12-15T03:00:51.327Z",
+  "v": 129.1991
  },
  "pos": {
   "ethereum": {
@@ -112,7 +112,7 @@
    "target": 1335.450251226324,
    "liq": 1774.25,
    "date": "2026-12-10",
-   "last": 1391.38,
+   "last": 1382.8,
    "rules": [
     "t200",
     "x2050",
@@ -133,7 +133,7 @@
    "target": 54.16491825523842,
    "liq": 73.2754675,
    "date": "2026-12-10",
-   "last": 55.56,
+   "last": 55.39,
    "rules": [
     "t200",
     "x2050",
@@ -154,7 +154,7 @@
    "target": 0.5403717,
    "liq": 0.705485275,
    "date": "2026-12-10",
-   "last": 0.543096,
+   "last": 0.542467,
    "rules": [
     "t200",
     "x2050",
@@ -175,7 +175,7 @@
    "target": 0.07777563021952161,
    "liq": 0.12056571978047839,
    "date": "2026-12-10",
-   "last": 0.099528,
+   "last": 0.099107,
    "rules": [
     "t200",
     "x2050",
@@ -196,7 +196,7 @@
    "target": 5.043660901625786,
    "liq": 6.7172635000000005,
    "date": "2026-12-13",
-   "last": 5.52,
+   "last": 5.5,
    "rules": [
     "t200",
     "x2050",
@@ -217,7 +217,7 @@
    "target": 3.361807896553751,
    "liq": 4.6497452500000005,
    "date": "2026-12-14",
-   "last": 3.78,
+   "last": 3.76,
    "rules": [
     "t200",
     "x2050",
@@ -238,7 +238,7 @@
    "target": 544.3965019558864,
    "liq": 882.7463980441137,
    "date": "2026-12-14",
-   "last": 632.19,
+   "last": 626.84,
    "rules": [
     "t200",
     "x2050",
@@ -723,5 +723,5 @@
    "why": "Strong sell (score -3, RSI 41), so a short at 4.1× that gains if the price keeps falling. $4.69 of margin controls $19.00. Stop $811.71, target $544.40, liquidation $882.75. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
   }
  ],
- "updatedAt": "2026-12-15T02:30:41.211Z"
+ "updatedAt": "2026-12-15T03:00:51.327Z"
 }
