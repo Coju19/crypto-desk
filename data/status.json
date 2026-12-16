@@ -1,11 +1,10 @@
 {
- "lastRun": "2026-12-16T15:30:39.209Z",
+ "lastRun": "2026-12-16T15:35:21.365Z",
  "dailyRan": false,
  "lastDate": "2026-12-15",
- "equity": 131.5862,
- "cash": 90.5464,
+ "equity": 131.8973,
+ "cash": 101.8957,
  "open": [
-  "solana",
   "ethena",
   "avalanche-2",
   "uniswap",
@@ -117,6 +116,13 @@
    "at": "2026-12-16T15:05:26.039Z",
    "events": [
     "2026-12-16 close short ethereum @ 1330.8 P/L 4.58"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-16T15:35:21.365Z",
+   "events": [
+    "2026-12-16 close short solana @ 54.09 P/L 4.50"
    ],
    "errors": []
   }
