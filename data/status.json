@@ -1,8 +1,8 @@
 {
- "lastRun": "2026-12-15T23:30:27.669Z",
- "dailyRan": false,
- "lastDate": "2026-12-14",
- "equity": 129.2812,
+ "lastRun": "2026-12-16T00:00:33.813Z",
+ "dailyRan": true,
+ "lastDate": "2026-12-15",
+ "equity": 130.1663,
  "cash": 78.1763,
  "open": [
   "ethereum",
