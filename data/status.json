@@ -1,11 +1,10 @@
 {
- "lastRun": "2026-12-17T18:45:24.756Z",
+ "lastRun": "2026-12-17T19:10:28.767Z",
  "dailyRan": false,
  "lastDate": "2026-12-16",
- "equity": 120.6789,
- "cash": 104.1282,
+ "equity": 120.4559,
+ "cash": 109.7231,
  "open": [
-  "avalanche-2",
   "uniswap",
   "zcash"
  ],
@@ -129,6 +128,13 @@
    "at": "2026-12-17T11:15:26.535Z",
    "events": [
     "2026-12-17 close short ethena @ 0.111839 P/L -2.26"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-17T19:10:28.767Z",
+   "events": [
+    "2026-12-17 close short avalanche-2 @ 6.06 P/L -2.45"
    ],
    "errors": []
   }
