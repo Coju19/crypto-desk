@@ -1,8 +1,8 @@
 {
- "lastRun": "2026-12-16T23:30:36.477Z",
- "dailyRan": false,
- "lastDate": "2026-12-15",
- "equity": 128.6394,
+ "lastRun": "2026-12-17T00:00:34.908Z",
+ "dailyRan": true,
+ "lastDate": "2026-12-16",
+ "equity": 128.1212,
  "cash": 101.8957,
  "open": [
   "ethena",
