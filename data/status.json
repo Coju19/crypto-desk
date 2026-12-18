@@ -1,11 +1,10 @@
 {
- "lastRun": "2026-12-18T20:17:01.184Z",
+ "lastRun": "2026-12-18T20:30:46.109Z",
  "dailyRan": false,
  "lastDate": "2026-12-17",
- "equity": 120.0993,
- "cash": 109.7231,
+ "equity": 119.8475,
+ "cash": 113.6417,
  "open": [
-  "uniswap",
   "zcash"
  ],
  "errors": [],
@@ -135,6 +134,13 @@
    "at": "2026-12-17T19:10:28.767Z",
    "events": [
     "2026-12-17 close short avalanche-2 @ 6.06 P/L -2.45"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-18T20:30:46.109Z",
+   "events": [
+    "2026-12-18 close short uniswap @ 4.26 P/L -2.47"
    ],
    "errors": []
   }
