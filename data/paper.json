@@ -115,8 +115,8 @@
  "lastDate": "2026-12-19",
  "liqs": 0,
  "live": {
-  "at": "2026-12-20T21:15:30.112Z",
-  "v": 118.6291
+  "at": "2026-12-20T21:45:29.455Z",
+  "v": 119.0805
  },
  "pos": {
   "zcash": {
@@ -132,7 +132,7 @@
    "target": 544.3965019558864,
    "liq": 882.7463980441137,
    "date": "2026-12-14",
-   "last": 673.4,
+   "last": 663.24,
    "rules": [
     "t200",
     "x2050",
@@ -153,7 +153,7 @@
    "target": 0.09021365612309958,
    "liq": 0.1474696938769004,
    "date": "2026-12-19",
-   "last": 0.126637,
+   "last": 0.125475,
    "rules": [
     "t200",
     "x2050",
@@ -785,5 +785,5 @@
    "why": "Strong sell (score -3, RSI 59), so a short at 4.0× that gains if the price keeps falling. $4.78 of margin controls $19.09. Stop $0.1354, target $0.0902, liquidation $0.1475. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
   }
  ],
- "updatedAt": "2026-12-20T21:15:30.112Z"
+ "updatedAt": "2026-12-20T21:45:29.455Z"
 }
