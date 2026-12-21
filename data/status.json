@@ -1,9 +1,9 @@
 {
- "lastRun": "2026-12-20T23:30:39.641Z",
- "dailyRan": false,
- "lastDate": "2026-12-19",
- "equity": 119.1824,
- "cash": 108.8439,
+ "lastRun": "2026-12-21T00:00:42.269Z",
+ "dailyRan": true,
+ "lastDate": "2026-12-20",
+ "equity": 116.5088,
+ "cash": 93.8744,
  "open": [
   "zcash",
   "ethena"
@@ -149,6 +149,14 @@
    "at": "2026-12-20T00:05:50.609Z",
    "events": [
     "2026-12-19 open short ethena @ 0.120346"
+   ],
+   "errors": []
+  },
+  {
+   "at": "2026-12-21T00:00:42.269Z",
+   "events": [
+    "2026-12-20 close short ethena @ 0.133155 P/L -2.07",
+    "2026-12-20 open spot ethena @ 0.133155"
    ],
    "errors": []
   }

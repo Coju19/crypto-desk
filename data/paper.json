@@ -1,6 +1,6 @@
 {
  "budget": 100,
- "cash": 108.84392205274207,
+ "cash": 93.87438359100642,
  "equity": [
   {
    "d": "2026-11-23",
@@ -109,14 +109,18 @@
   {
    "d": "2026-12-19",
    "v": 119.598
+  },
+  {
+   "d": "2026-12-20",
+   "v": 117.2397
   }
  ],
- "funding": -0.43474274872939994,
- "lastDate": "2026-12-19",
+ "funding": -0.4464402896852031,
+ "lastDate": "2026-12-20",
  "liqs": 0,
  "live": {
-  "at": "2026-12-20T23:30:39.641Z",
-  "v": 119.1824
+  "at": "2026-12-21T00:00:42.269Z",
+  "v": 116.5088
  },
  "pos": {
   "zcash": {
@@ -125,14 +129,14 @@
    "lev": 4.054846221011005,
    "qty": 0.026289925006424558,
    "entry": 722.604,
-   "margin": 4.710556421824255,
+   "margin": 4.715918801488748,
    "openFee": 0.018997204969342412,
    "cost": 4.70405896413164,
    "stop": 811.7077490220569,
    "target": 544.3965019558864,
    "liq": 882.7463980441137,
    "date": "2026-12-14",
-   "last": 660.93,
+   "last": 667.66,
    "rules": [
     "t200",
     "x2050",
@@ -141,24 +145,20 @@
    ]
   },
   "ethena": {
-   "type": "short",
-   "dir": -1,
-   "lev": 3.9939143297862647,
-   "qty": 158.59114794312958,
-   "entry": 0.120346,
-   "margin": 4.778723005654769,
-   "openFee": 0.019085810290363873,
-   "cost": 4.7978088159451335,
-   "stop": 0.1354121719384502,
-   "target": 0.09021365612309958,
-   "liq": 0.1474696938769004,
-   "date": "2026-12-19",
-   "last": 0.125215,
+   "type": "spot",
+   "dir": 1,
+   "lev": 1,
+   "qty": 131.62718063905876,
+   "entry": 0.133155,
+   "stop": 0.11523948594194643,
+   "target": 0.16898602811610713,
+   "date": "2026-12-20",
+   "cost": 17.702085410373805,
+   "last": 0.125157,
    "rules": [
     "t200",
-    "x2050",
     "p50",
-    "whale"
+    "macd"
    ]
   }
  },
@@ -783,7 +783,45 @@
     "whale"
    ],
    "why": "Strong sell (score -3, RSI 59), so a short at 4.0× that gains if the price keeps falling. $4.78 of margin controls $19.09. Stop $0.1354, target $0.0902, liquidation $0.1475. Rules against: Long-term trend (price vs 200-day avg), Medium trend (20 vs 50-day avg), Price vs 50-day avg, Whale activity (heavy-volume days)."
+  },
+  {
+   "date": "2026-12-20",
+   "coin": "ethena",
+   "type": "short",
+   "side": "close",
+   "lev": 3.9939143297862647,
+   "price": 0.133155,
+   "usd": 21.11720430436742,
+   "fee": 0.02111720430436742,
+   "pnl": -2.0652618673069685,
+   "liq": false,
+   "days": 1,
+   "why": "Signal turned to buy (score +2)",
+   "rules": [
+    "t200",
+    "x2050",
+    "p50",
+    "whale"
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "coin": "ethena",
+   "type": "spot",
+   "side": "open",
+   "lev": 1,
+   "price": 0.133155,
+   "usd": 17.526817237993868,
+   "fee": 0.1752681723799387,
+   "stop": 0.11523948594194643,
+   "target": 0.16898602811610713,
+   "rules": [
+    "t200",
+    "p50",
+    "macd"
+   ],
+   "why": "Buy (score +2): a moderate signal, so a plain spot buy with no leverage. Stop $0.1152, target $0.1690. Rules for: Long-term trend (price vs 200-day avg), Price vs 50-day avg, Momentum (MACD)."
   }
  ],
- "updatedAt": "2026-12-20T23:30:39.641Z"
+ "updatedAt": "2026-12-21T00:00:42.269Z"
 }
