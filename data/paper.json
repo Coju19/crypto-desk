@@ -119,7 +119,7 @@
  "lastDate": "2026-12-20",
  "liqs": 0,
  "live": {
-  "at": "2026-12-21T20:45:27.165Z",
+  "at": "2026-12-21T21:15:27.549Z",
   "v": 117.2371
  },
  "pos": {
@@ -136,7 +136,7 @@
    "target": 544.3965019558864,
    "liq": 882.7463980441137,
    "date": "2026-12-14",
-   "last": 614.92,
+   "last": 619.61,
    "rules": [
     "t200",
     "x2050",
@@ -154,7 +154,7 @@
    "target": 0.16898602811610713,
    "date": "2026-12-20",
    "cost": 17.702085410373805,
-   "last": 0.120156,
+   "last": 0.121093,
    "rules": [
     "t200",
     "p50",
@@ -823,5 +823,5 @@
    "why": "Buy (score +2): a moderate signal, so a plain spot buy with no leverage. Stop $0.1152, target $0.1690. Rules for: Long-term trend (price vs 200-day avg), Price vs 50-day avg, Momentum (MACD)."
   }
  ],
- "updatedAt": "2026-12-21T20:45:27.165Z"
+ "updatedAt": "2026-12-21T21:15:27.549Z"
 }
