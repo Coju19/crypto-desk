@@ -25,7 +25,7 @@ function sym(S, id) { return (S.coins[id]?.symbol || id).toUpperCase(); }
 function tradeText(S, st, t) {
   const lev = t.type === "spot" ? "" : ` ${(+t.lev).toFixed(1)}×`, acct = st.live?.v ?? st.cash;
   if (t.side === "open") return `🟢 <b>Opened ${TYPE[t.type] || t.type}${lev} ${sym(S, t.coin)}</b> at ${price(t.price)}\n`
-    + `Put in ${money(t.margin ?? t.usd)}${t.type !== "spot" ? ` (controls ${money(t.usd)})` : ""} · stop ${price(t.stop)} · target ${price(t.target)}${t.liqPrice ? ` · liquidation ${price(t.liqPrice)}` : ""}\n`
+    + `Put in ${money(t.margin ?? t.usd)}${t.type !== "spot" ? ` (controls ${money(t.usd)})` : ""}${t.stop != null ? ` · stop ${price(t.stop)} · target ${price(t.target)}` : ""}${t.liqPrice ? ` · liquidation ${price(t.liqPrice)}` : ""}\n`
     + `<i>${esc((t.why || "").split(/\. (Stop|\$)/)[0])}</i>\nAccount: ${money(acct)} (fake money)`;
   const icon = t.liq ? "💥" : t.pnl >= 0 ? "✅" : "🔴";
   return `${icon} <b>Closed ${TYPE[t.type] || t.type}${lev} ${sym(S, t.coin)}</b> at ${price(t.price)}: <b>${pm(t.pnl)}</b> after ${t.days} day${t.days === 1 ? "" : "s"}\n`
@@ -43,19 +43,24 @@ async function summaryText(S, E, st, title) {
   const pos = Object.entries(st.pos || {});
   if (pos.length) for (const [id, q] of pos) {
     const pl = E.posValue(q) - q.cost;
-    lines.push(`• ${TYPE[q.type] || q.type}${q.type === "spot" ? "" : " " + (+q.lev).toFixed(1) + "×"} ${sym(S, id)}: entry ${price(q.entry)}, now ${price(q.last)}, ${pm(pl)} · stop ${price(q.stop)} / target ${price(q.target)}`);
+    lines.push(`• ${TYPE[q.type] || q.type}${q.type === "spot" ? "" : " " + (+q.lev).toFixed(1) + "×"} ${sym(S, id)}: entry ${price(q.entry)}, now ${price(q.last)}, ${pm(pl)}${q.stop != null ? ` · stop ${price(q.stop)} / target ${price(q.target)}` : ""}`);
   } else lines.push("• No open trades");
   const closed = st.trades.filter(t => t.pnl != null); if (closed.length) lines.push(`Closed trades: ${closed.length}, ${closed.filter(t => t.pnl > 0).length} won`);
   const btc = S.coins.bitcoin, fg = await fearGreed();
   lines.push("");
   if (btc) lines.push(`BTC ${price(btc.price)} (${sign(btc.ch24 ?? 0)}% 24h, ${sign(btc.ch7 ?? 0)}% 7d)`);
   if (fg) lines.push(`Market mood (Fear &amp; Greed): ${fg}`);
+  const t = E.isTrend() && E.trendNow();
+  if (t) {
+    lines.push(`BTC is ${Math.abs(t.gap).toFixed(1)}% ${t.up ? "above" : "below"} its 200-day average (${price(t.avg)}), so the rule says <b>${t.up ? "hold Bitcoin" : "stay in cash"}</b>. <i>Checked once a day, right after 00:00 UTC.</i>`);
+    if (st.since) lines.push(`Since the new rule (${st.since.d}): bot ${sign((v / st.since.v - 1) * 100)}%, holding BTC ${sign((btc.price / st.since.btc - 1) * 100)}%`);
+  }
   const buys = [], sells = [], ideas = [];
   for (const id of S.watch) { const c = S.coins[id]; const an = c && E.analyze(c); if (!an) continue;
     if (an.signal === "BUY") buys.push(sym(S, id)); else if (an.signal === "SELL") sells.push(sym(S, id));
     const p = E.pickTrade(an); if (p && !st.pos[id]) ideas.push(`${sym(S, id)} ${p.type === "spot" ? "spot buy" : p.type + " " + p.lev.toFixed(1) + "×"} (score ${an.score > 0 ? "+" : ""}${an.score})`); }
   lines.push(`Signals: buy ${buys.join(", ") || "none"} · sell/avoid ${sells.join(", ") || "none"}`);
-  lines.push(`Trade setups right now: ${ideas.join(", ") || "none"} <i>(the bot only acts on them once a day, right after 00:00 UTC, at the live price)</i>`);
+  if (!E.isTrend()) lines.push(`Trade setups right now: ${ideas.join(", ") || "none"} <i>(the bot only acts on them once a day, right after 00:00 UTC, at the live price)</i>`);
   if (PAGE) lines.push(`\n<a href="${PAGE}">Open Crypto Desk</a>`);
   lines.push(`<i>Paper trading only, not financial advice.</i>`);
   return lines.join("\n");

@@ -4,6 +4,15 @@ A crypto watchlist with buy/hold/sell signals, plus a **paper-trading bot with f
 Paper only: nothing here connects to an exchange, and there are no API keys or passwords in this repo.
 The signals are automated indicators, not financial advice.
 
+## The rule the bot uses
+
+Set by `"strategy"` in `data/settings.json`:
+
+- `"btc-trend"` (now): **hold only Bitcoin while its price is above its 200-day average, otherwise stay in cash.** Spot only, all the money, no shorts, no leverage, no stop or target. It decides once a day, right after 00:00 UTC, at the live price. It doesn't trade other coins, but the page still shows their signals.
+- without that line: the older rules over the whole watchlist (spot, longs and shorts up to 5×), described below.
+
+`since` in `data/paper.json` holds the date, account value and Bitcoin price when the rule started, so the page can compare the bot with just holding Bitcoin.
+
 ## How it works
 
 - **The bot** (`bot/bot.js`) runs on GitHub Actions every 5 minutes, for free, without any computer of yours being on.
@@ -30,8 +39,8 @@ The bot remembers the first chat that pressed Start (its numeric id is saved in 
 |---|---|
 | `data/paper.json` | The bot's state: cash, open positions, all trades, daily equity |
 | `data/status.json` | Last run time, current value, open coins, warnings, a log of recent trades |
-| `data/watchlist.json` | The coins the bot trades (CoinGecko ids). Edit this file on GitHub to add or remove coins. |
-| `data/settings.json` | Budget, risk per trade (%) and spot fee (%) |
+| `data/watchlist.json` | The coins on the page (CoinGecko ids). Keep `bitcoin` in it. Edit this file on GitHub to add or remove coins. |
+| `data/settings.json` | Budget, risk per trade (%), spot fee (%) and the bot's rule (`strategy`) |
 | `data/coins/*.json` | Price stats and 1-year daily chart per coin |
 | `data/history/*.json` | Full daily history per coin (Binance), used for the long backtest |
 | `data/lab.json` | The long backtest result shown in the Strategy lab |

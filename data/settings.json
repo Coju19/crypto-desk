@@ -1,5 +1,6 @@
 {
  "budget": 100,
  "feePct": 1,
- "riskPct": 2
+ "riskPct": 2,
+ "strategy": "btc-trend"
 }

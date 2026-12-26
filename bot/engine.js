@@ -6,5 +6,5 @@ if (!pageScript) throw new Error("Could not find the Crypto Desk engine in index
 const engine = pageScript.split("/* ---------- rendering")[0]
   .replace("const S = ", "globalThis.S = ").replace("const $ =", "globalThis.$ =");
 globalThis.window = {}; // the page checks window.__deskServer; empty here
-(0, eval)(engine + "\n;globalThis.E={simulate,dailyRun,liveCheck,yesterday,today,analyze,posValue,pickTrade,labData,LAB,dailyChart,freshPrice,newBook};");
+(0, eval)(engine + "\n;globalThis.E={simulate,dailyRun,liveCheck,yesterday,today,analyze,posValue,pickTrade,labData,LAB,dailyChart,freshPrice,newBook,statsOf,isTrend,trendNow,botCoins};");
 module.exports = { S: globalThis.S, E: globalThis.E };

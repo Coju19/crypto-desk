@@ -498,7 +498,46 @@ function pickTrade(an){
    With live={date,prices,at} it is the paper bot: on live.date both the signal and the trades use the live price, and a coin without one
    is left alone. Days before live.date were missed; nobody was there to trade, so they only book funding and stops, targets and
    liquidations of positions that were already open. */
+/* Rule set "btc-trend" (data/settings.json, strategy): hold only Bitcoin, with all the money, while its price is above its 200-day average,
+   otherwise stay in cash. Spot only, no shorts, no leverage, no stop or target. Checked once a day; days before live.date were missed, so
+   nothing is traded for them. A trade left over from the older rules is closed at the live price. */
+const TREND={id:"bitcoin",days:200};
+const isTrend=()=>S.settings.strategy==="btc-trend";
+/* The coins the bot needs prices for: all of the watchlist, or only Bitcoin plus anything still open. */
+const botCoins=(ids,st)=>isTrend()?[...new Set([TREND.id,...Object.keys(st?.pos||{})])]:ids;
+/* Bitcoin's 200-day average as of the last chart point, with the live price as that point. null when there is not enough history. */
+function trendNow(){ const c=S.coins[TREND.id]; if(!c?.closes||c.closes.length<TREND.days) return null;
+  const a=c.closes.slice(-TREND.days); if(c.price>0) a[a.length-1]=c.price; const avg=a.reduce((x,y)=>x+y,0)/TREND.days, p=a.at(-1);
+  return {p,avg,up:p>avg,gap:(p/avg-1)*100}; }
+function simulateTrend(st, fromDate, toDate, live){
+  const ser=seriesFor([...new Set([TREND.id,...Object.keys(st.pos)])]), s=ser[TREND.id], fee=(+S.settings.feePct||0)/100; if(!s) return st;
+  const avg=sma(s.c.closes,TREND.days); // replaced on the live day, where the live price is the last point
+  for(const D of s.dates){ if(D<=fromDate||D>toDate) continue;
+    const i=s.idx.get(D), isLive=!!live&&D===live.date, missed=!!live&&D<live.date, stamp=isLive?{at:live.at}:{}, atTxt=isLive?` Traded at the live price, ${live.at.slice(11,16)} UTC.`:"";
+    const priceOf=id=>isLive?live.prices[id]:ser[id]?.c.closes[ser[id].idx.get(D)];
+    for(const [id,q] of Object.entries(st.pos)){ const p=priceOf(id); if(!(p>0)) continue; q.last=p;
+      if(posType(q)!=="spot"){ const f=q.qty*p*LEV.fundDay*q.dir; q.margin-=f; st.funding=(st.funding||0)+f; } }
+    const p=priceOf(TREND.id);
+    if(!missed){
+      const m=isLive&&p>0&&i>=TREND.days-1?(s.c.closes.slice(i-TREND.days+1,i).reduce((x,y)=>x+y,0)+p)/TREND.days:isLive?null:avg[i];
+      const sell=(id,why)=>{ const q=st.pos[id], px=priceOf(id); if(!(px>0)) return; const t=posType(q), n=q.qty*px, f=n*(t==="spot"?fee:LEV.fee);
+        const back=t==="spot"?n-f:Math.max(0,q.margin+q.dir*(px-q.entry)*q.qty-f); st.cash+=back;
+        st.trades.push({date:D,coin:id,type:t,side:"close",lev:q.lev||1,price:px,usd:n,fee:f,pnl:back-q.cost,liq:false,days:daysBetween(q.date,D),why:why+atTxt,rules:q.rules||[],...stamp}); delete st.pos[id]; };
+      for(const id of Object.keys(st.pos)) if(st.pos[id].strategy!=="btc-trend") sell(id,"The bot now holds only Bitcoin, so this trade from the older rules was closed.");
+      if(p>0&&m!=null){
+        if(st.strategy!=="btc-trend"){ st.strategy="btc-trend"; st.since={d:D,v:+(st.cash+Object.values(st.pos).reduce((a,q)=>a+posValue(q),0)).toFixed(4),btc:p}; }
+        const q=st.pos[TREND.id];
+        if(q&&p<m) sell(TREND.id,`Bitcoin fell below its 200-day average (${usd(m)}), so the bot sold and waits in cash.`);
+        else if(!q&&p>m&&st.cash>=1){ const size=st.cash/(1+fee), f=size*fee; st.cash=0;
+          st.pos[TREND.id]={type:"spot",dir:1,lev:1,strategy:"btc-trend",qty:size/p,entry:p,date:D,cost:size+f,last:p,rules:["t200"]};
+          st.trades.push({date:D,coin:TREND.id,type:"spot",side:"open",lev:1,price:p,usd:size,fee:f,rules:["t200"],...stamp,why:`Bitcoin is above its 200-day average (${usd(m)}), so the bot holds Bitcoin.${atTxt}`}); }
+      } }
+    st.equity.push({d:D,v:+(st.cash+Object.values(st.pos).reduce((a,q)=>a+posValue(q),0)).toFixed(4)}); st.lastDate=D;
+  }
+  return st;
+}
 function simulate(ids, st, fromDate, toDate, live){
+  if(isTrend()) return simulateTrend(st,fromDate,toDate,live);
   const ser=seriesFor(ids), fee=(+S.settings.feePct||0)/100, risk=(+S.settings.riskPct||2)/100;
   const dates=[...new Set(Object.values(ser).flatMap(s=>s.dates))].filter(d=>d>fromDate&&d<=toDate).sort();
   st.liqs=st.liqs||0; st.funding=st.funding||0;
@@ -545,6 +584,7 @@ function simulate(ids, st, fromDate, toDate, live){
 /* The paper bot's daily run, just after 00:00 UTC. The day that just closed is in the chart up to today's 00:00 point, and trades are
    booked at the live price of this moment. Needs charts that include today; returns the coins skipped for lack of a fresh price. */
 function dailyRun(ids, st, now=Date.now()){
+  ids=botCoins(ids,st);
   const at=new Date(now).toISOString(), date=at.slice(0,10), prices={}, skipped=[];
   for(const id of ids){ const p=freshPrice(S.coins[id],now); if(p) prices[id]=p; else skipped.push(id); }
   simulate(ids,st,st.lastDate,date,{date,prices,at});
@@ -561,17 +601,17 @@ function statsOf(st){
 const LAB={key:"",bt:null,hold:null,score:null};
 function labData(){
   const SL=window.__deskServer?.lab; if(SL&&SL.bt){ Object.assign(LAB,SL); return LAB; }
-  const key=S.watch.join(",")+"|"+S.watch.map(id=>S.coins[id]?.updatedAt).join(",")+"|"+S.settings.riskPct+"|"+S.settings.feePct+"|"+S.settings.budget;
+  const key=S.watch.join(",")+"|"+S.watch.map(id=>S.coins[id]?.updatedAt).join(",")+"|"+S.settings.riskPct+"|"+S.settings.feePct+"|"+S.settings.budget+"|"+S.settings.strategy;
   if(LAB.key===key) return LAB; LAB.key=key;
-  const ser=seriesFor(S.watch), ids=Object.keys(ser); if(!ids.length){ LAB.bt=null; return LAB; }
-  const first=ids.map(id=>ser[id].dates[59]).filter(Boolean).sort()[0]; const budget=+S.settings.budget||100;
+  const ser=seriesFor(S.watch), all=Object.keys(ser), ids=isTrend()?all.filter(id=>id===TREND.id):all; if(!ids.length){ LAB.bt=null; return LAB; }
+  const first=ids.map(id=>ser[id].dates[isTrend()?TREND.days-2:59]).filter(Boolean).sort()[0]; const budget=+S.settings.budget||100;
   const bt=simulate(ids,newBook(budget,first),first,yesterday()); LAB.bt=bt; LAB.btFrom=first;
   // buy-and-hold benchmark: split the start amount equally on the first test day
   const per=budget/ids.length, units={}; ids.forEach(id=>{ const i=ser[id].idx.get(bt.equity[0]?.d); if(i!=null) units[id]=per/ser[id].c.closes[i]; });
   LAB.hold=bt.equity.map(e=>({d:e.d,v:ids.reduce((a,id)=>{ const i=ser[id].idx.get(e.d); return a+(units[id]&&i!=null?units[id]*ser[id].c.closes[i]:per); },0)}));
   // rule scorecard: did each rule's +1 / -1 call the next 7 days correctly?
   const sc={}; for(const k in RULENAME) sc[k]={k,pos:0,posUp:0,posRet:0,neg:0,negDown:0,negRet:0};
-  for(const id of ids){ const a=ser[id].c.closes; for(let i=59;i<a.length-8;i++){ const an=analyze({closes:a.slice(0,i+1),vols:ser[id].c.vols&&ser[id].c.vols.slice(0,i+1)}); if(!an) continue; const fwd=a[i+7]/a[i]-1;
+  for(const id of all){ const a=ser[id].c.closes; for(let i=59;i<a.length-8;i++){ const an=analyze({closes:a.slice(0,i+1),vols:ser[id].c.vols&&ser[id].c.vols.slice(0,i+1)}); if(!an) continue; const fwd=a[i+7]/a[i]-1;
     for(const r of an.rules){ const x=sc[r.k]; if(r.m>0){x.pos++; x.posRet+=fwd; if(fwd>0)x.posUp++;} else if(r.m<0){x.neg++; x.negRet+=fwd; if(fwd<0)x.negDown++;} } } }
   LAB.score=Object.values(sc).map(x=>({...x,acc:(x.pos+x.neg)?(x.posUp+x.negDown)/(x.pos+x.neg)*100:null})).sort((a,b)=>(b.acc??-1)-(a.acc??-1));
   return LAB;
@@ -584,8 +624,8 @@ function liveCheck(st, prices, at){
   for(const [id,pos] of Object.entries(st.pos||{})){ const p=prices[id]; if(!(p>0)) continue; pos.last=p;
     const t=posType(pos), d=pos.dir||1; let why="", liq=false;
     if(t!=="spot" && (d*(p-pos.liq)<=0 || pos.margin+d*(p-pos.entry)*pos.qty<=0)){ why=`Liquidated at ${usd(p)} (live check ${hm})`; liq=true; }
-    else if(d*(p-pos.stop)<=0) why=`Stop-loss hit: price ${usd(p)} (live check ${hm})`;
-    else if(d*(p-pos.target)>=0) why=`Target reached: price ${usd(p)} (live check ${hm})`;
+    else if(pos.stop!=null&&d*(p-pos.stop)<=0) why=`Stop-loss hit: price ${usd(p)} (live check ${hm})`;
+    else if(pos.target!=null&&d*(p-pos.target)>=0) why=`Target reached: price ${usd(p)} (live check ${hm})`;
     if(!why) continue;
     let back,f; if(t==="spot"){ const g=pos.qty*p; f=g*fee; back=g-f; } else { const n=pos.qty*p; f=n*(liq?LEV.liqFee:LEV.fee); back=Math.max(0,pos.margin+d*(p-pos.entry)*pos.qty-f); if(liq) st.liqs++; }
     st.cash+=back; const tr={date:D,coin:id,type:t,side:"close",lev:pos.lev||1,price:p,usd:pos.qty*p,fee:f,pnl:back-pos.cost,liq,days:daysBetween(pos.date,D),why,rules:pos.rules||[],live:true};
@@ -635,11 +675,18 @@ function byTypeHTML(s){ if(!s) return "";
   ${Object.entries(s.by).map(([k,b])=>`<tr><td>${esc(TYPENAME[k])}</td><td class="r num">${b.n}</td><td class="r num">${b.closed}</td><td class="r num">${b.closed?(b.wins/b.closed*100).toFixed(0)+"%":"–"}</td><td class="r num">${b.closed?`<span class="${b.pnl>=0?"up":"down"}">${b.pnl>=0?"+":""}${usd(b.pnl,2)}</span>`:"–"}</td><td class="r num">${b.liqs||(b.closed?"0":"–")}</td></tr>`).join("")}
   </tbody></table></div><div class="small muted">Funding ${s.funding>=0?"paid":"received"}: ${usd(Math.abs(s.funding),2)}. Results include fees and funding.</div>`; }
 function posLine(id,q){ const t=posType(q), sym=esc((S.coins[id]?.symbol||id).toUpperCase());
-  return `<div class="small">${esc(TYPENAME[t])}${t==="spot"?"":` ${q.lev.toFixed(1)}×`} <b>${sym}</b> since ${esc(q.date)}: entry ${usd(q.entry)}, stop ${usd(q.stop)}, target ${usd(q.target)}${q.liq?`, liquidation ${usd(q.liq)}`:""}, now ${usd(q.last)}, worth ${usd(posValue(q),2)}.</div>`; }
+  return `<div class="small">${esc(TYPENAME[t])}${t==="spot"?"":` ${q.lev.toFixed(1)}×`} <b>${sym}</b> since ${esc(q.date)}: entry ${usd(q.entry)}${q.stop!=null?`, stop ${usd(q.stop)}, target ${usd(q.target)}`:""}${q.liq?`, liquidation ${usd(q.liq)}`:""}, now ${usd(q.last)}, worth ${usd(posValue(q),2)}.</div>`; }
+/* what the bot is doing under the btc-trend rule, and how it compares with holding Bitcoin since the switch */
+function trendHTML(P){
+  const t=trendNow(), s=P?.since, now=S.coins[TREND.id]?.price, v=P?.live?.v??P?.cash; let h="";
+  if(t) h+=`<div class="small">Bitcoin is at <b>${usd(t.p)}</b>, ${Math.abs(t.gap).toFixed(1)}% ${t.up?"above":"below"} its 200-day average of <b>${usd(t.avg)}</b>. ${t.up?"The rule says: hold Bitcoin.":"The rule says: stay in cash."}</div>`;
+  if(s&&now&&v!=null) h+=`<div class="small">Since this rule started on ${esc(s.d)}: bot ${pct((v/s.v-1)*100,2)}, just holding Bitcoin ${pct((now/s.btc-1)*100,2)}.</div>`;
+  return h;
+}
 function renderLab(){
   const el=$("lab"); const L=labData(); const budget=+S.settings.budget||100;
   if(!L.bt){ el.innerHTML=`<h2>Strategy lab</h2><div class="empty">The lab needs price history for at least one coin.</div>`; return; }
-  const b=statsOf(L.bt), hEnd=L.hold.at(-1)?.v, hRet=(hEnd/budget-1)*100;
+  const tr=isTrend(), b=statsOf(L.bt), hEnd=L.hold.at(-1)?.v, hRet=(hEnd/budget-1)*100;
   const P=S.paper, ps=P&&statsOf(P);
   const paperHTML = !S.paperLoaded ? `<div class="empty">Loading…</div>` : !P
     ? `<div class="empty" style="display:grid;gap:10px;justify-items:center"><span>The paper bot trades a fake ${usd(budget,0)} with the same rules every day, so you can see how they do on prices they have never seen.</span><button class="primary" id="pstart" ${S.db?"":"disabled"}>Start paper bot</button></div>`
@@ -648,15 +695,16 @@ function renderLab(){
         <div><span class="label">Return</span><span class="v">${ps?pct(ps.ret,2):"–"}</span></div>
         <div><span class="label">Cash</span><span class="v">${usd(P.cash,2)}</span></div>
         <div><span class="label">Open trades</span><span class="v">${Object.keys(P.pos||{}).length}</span></div></div>
+      ${tr?trendHTML(P):""}
       ${P.equity.length>1?equitySVG([{pts:P.equity,color:"var(--accent)"}],P.budget):""}
       ${Object.entries(P.pos||{}).map(([id,q])=>posLine(id,q)).join("")}
       ${P.trades.length?byTypeHTML(ps):""}
-      ${P.trades.length?`<div class="tbl"><table>${TRADE_HEAD}<tbody>${tradeRows(P.trades)}</tbody></table></div>`:`<div class="small muted">No trades yet. The bot checks every coin on your watchlist once per day, right after the daily close (00:00 UTC), and opens at the live price. Score +2 means a spot buy, +3 or more a leveraged long (up to 5×), −3 or less a short. Anything in between means it waits in cash.</div>`}
-      ${P.live?`<div class="small">Live check ${esc(ago(P.live.at))}: worth <b>${usd(P.live.v,2)}</b> (${pct((P.live.v/P.budget-1)*100,2)}). Stops, targets and liquidations are checked on live prices every hour; new trades open once a day, right after the daily close, at the live price.</div>`:""}
-      <div class="small muted">Started ${esc(P.startDate||"")}, last checked day ${esc(P.lastDate)}. On days it missed it opens nothing; it only checks stops, targets and liquidations of open trades. ${S.confirmReset?`<button data-preset="yes">Reset to ${usd(budget,0)}</button> <button data-preset="no">Keep</button>`:`<button class="linkbtn" data-preset="ask">Reset paper bot</button>`}</div>`;
+      ${P.trades.length?`<div class="tbl"><table>${TRADE_HEAD}<tbody>${tradeRows(P.trades)}</tbody></table></div>`:`<div class="small muted">No trades yet. ${tr?"The bot checks Bitcoin once a day, right after the daily close (00:00 UTC), and buys at the live price when it is above its 200-day average.":`The bot checks every coin on your watchlist once per day, right after the daily close (00:00 UTC), and opens at the live price. Score +2 means a spot buy, +3 or more a leveraged long (up to 5×), −3 or less a short. Anything in between means it waits in cash.`}</div>`}
+      ${P.live?`<div class="small">Live check ${esc(ago(P.live.at))}: worth <b>${usd(P.live.v,2)}</b> (${pct((P.live.v/P.budget-1)*100,2)}). ${tr?"The bot decides once a day, right after the daily close, and trades at the live price.":"Stops, targets and liquidations are checked on live prices every hour; new trades open once a day, right after the daily close, at the live price."}</div>`:""}
+      <div class="small muted">Started ${esc(P.startDate||"")}, last checked day ${esc(P.lastDate)}. ${tr?"On days it missed it trades nothing.":"On days it missed it opens nothing; it only checks stops, targets and liquidations of open trades."} ${S.confirmReset?`<button data-preset="yes">Reset to ${usd(budget,0)}</button> <button data-preset="no">Keep</button>`:`<button class="linkbtn" data-preset="ask">Reset paper bot</button>`}</div>`;
   const best=L.score.filter(s=>s.acc!=null)[0], worst=L.score.filter(s=>s.acc!=null).at(-1);
   el.innerHTML=`
-    <div><h2>Strategy lab</h2><div class="small muted">Test the rules with fake money before using real money. One bot picks per trade between a spot buy, a leveraged long and a short (max 5×). Score +2: spot buy. Score +3 or more with RSI under 65: leveraged long. Score −3 or less (not already oversold): short. Leverage is set so the stop-loss hits well before liquidation, and each trade risks the same share of the account as a spot trade. Leveraged trades here are fake money only.</div></div>
+    <div><h2>Strategy lab</h2><div class="small muted">Test the rules with fake money before using real money. ${tr?"The bot holds only Bitcoin, and only while its price is above its 200-day average. Otherwise it stays in cash. No shorts, no leverage. Expect many small losing trades and a few big winners: in the past only about 1 in 4 trades won.":`One bot picks per trade between a spot buy, a leveraged long and a short (max 5×). Score +2: spot buy. Score +3 or more with RSI under 65: leveraged long. Score −3 or less (not already oversold): short. Leverage is set so the stop-loss hits well before liquidation, and each trade risks the same share of the account as a spot trade. Leveraged trades here are fake money only.`}</div></div>
     <div class="track-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
       <div style="display:grid;gap:12px;min-width:0">
         <h3>Backtest · ${esc(L.btFrom)} to ${esc(L.bt.lastDate)}</h3>
@@ -667,9 +715,9 @@ function renderLab(){
           <div><span class="label">Trades / wins</span><span class="v">${b.trades} / ${b.winRate==null?"–":b.winRate.toFixed(0)+"%"}</span></div>
         </div>
         ${equitySVG([{pts:L.hold,color:"var(--sma200)",dash:"5 4",w:1.5},{pts:L.bt.equity,color:"var(--accent)"}],budget)}
-        <div class="legend"><span><i style="background:var(--accent)"></i>Bot with fake ${usd(budget,0)}</span><span><i style="background:var(--sma200)"></i>Buy and hold the watchlist, equal split</span></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Bot with fake ${usd(budget,0)}</span><span><i style="background:var(--sma200)"></i>${tr?"Buy and hold Bitcoin":"Buy and hold the watchlist, equal split"}</span></div>
         ${byTypeHTML(b)}
-        <div class="small muted">Replays every day ${L.btFrom?"since "+L.btFrom:"of the past year"} using only the prices known on that day. It trades at daily closing prices, so real fills, stops and liquidations can be worse: a wick during the day can liquidate a leveraged trade that looks safe at the close. Futures costs are estimates (0.1% fee per side, 0.03% funding per day, 1% liquidation fee); real funding changes every 8 hours. One year of one market mood is a small sample.</div>
+        <div class="small muted">Replays every day ${L.btFrom?"since "+L.btFrom:"of the past year"} using only the prices known on that day. ${tr?`It trades at the 00:00 UTC price with a ${+S.settings.feePct}% fee per buy and sell; real fills can be a little worse, and tax is not included.`:`It trades at daily closing prices, so real fills, stops and liquidations can be worse: a wick during the day can liquidate a leveraged trade that looks safe at the close. Futures costs are estimates (0.1% fee per side, 0.03% funding per day, 1% liquidation fee); real funding changes every 8 hours. One year of one market mood is a small sample.`}</div>
         <details><summary class="small">All ${L.bt.trades.length} backtest trades</summary><div class="tbl"><table>${TRADE_HEAD}<tbody>${tradeRows(L.bt.trades)}</tbody></table></div></details>
       </div>
       <div style="display:grid;gap:12px;min-width:0"><h3>Paper bot · live, fake money</h3>${paperHTML}</div>

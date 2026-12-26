@@ -47,4 +47,32 @@ const tests = {
     assert.deepEqual(r, { t0: d / 1000, closes: [1, 2, 3], vols: [1, 2, 3] });
   },
 };
+// the btc-trend rule: 260 flat days at 100, then today's 00:00 point and the live price
+const btc = (live, extra) => Object.assign(coin(live, live, extra), { id: "bitcoin", symbol: "btc", closes: [...Array(260).fill(100), live] });
+function trend(c, st = E.newBook(100, "2026-12-04")) { S.coins = { bitcoin: c }; const skipped = E.dailyRun(["bitcoin", "aave"], st, now); return { st, skipped }; }
+const held = () => ({ type: "spot", dir: 1, lev: 1, strategy: "btc-trend", qty: 1, entry: 100, date: "2026-12-01", cost: 101, last: 100, rules: ["t200"] });
+const trendTests = {
+  "buys Bitcoin with all the cash above the 200-day average, fee included"() {
+    const { st, skipped } = trend(btc(110)), q = st.pos.bitcoin; assert.deepEqual(skipped, []);
+    assert.equal(st.cash, 0); assert.equal(q.entry, 110); assert(Math.abs(q.qty * 110 * 1.01 - 100) < 1e-9); assert.deepEqual(st.since, { d: today, v: 100, btc: 110 });
+    assert.equal(E.liveCheck(st, { bitcoin: 60 }, iso(now)).length, 0, "no stop: only the daily check sells");
+    assert.equal(E.liveCheck(st, { bitcoin: 900 }, iso(now)).length, 0, "no target either");
+  },
+  "stays in cash below the average"() { const { st } = trend(btc(90)); assert.equal(st.trades.length, 0); assert.equal(st.cash, 100); assert.equal(st.lastDate, today); },
+  "sells at the live price when it falls below, and keeps holding above"() {
+    let b = E.newBook(100, "2026-12-04"); b.cash = 0; b.pos.bitcoin = held(); trend(btc(90), b);
+    assert.equal(b.trades.length, 1); assert.equal(b.trades[0].price, 90); assert(Math.abs(b.cash - 89.1) < 1e-9); assert(Math.abs(b.trades[0].pnl + 11.9) < 1e-9);
+    b = E.newBook(100, "2026-12-04"); b.cash = 0; b.pos.bitcoin = held(); trend(btc(110), b); assert.equal(b.trades.length, 0);
+  },
+  "does nothing without a fresh price or on missed days"() {
+    const { st, skipped } = trend(btc(110, { priceAt: iso(now - 11 * 60e3) })); assert.equal(st.trades.length, 0); assert.deepEqual(skipped, ["bitcoin"]);
+    const c = btc(90); c.closes[258] = 130; assert.equal(trend(c, E.newBook(100, "2026-12-01")).st.trades.length, 0);
+  },
+  "closes a trade left over from the older rules"() {
+    const b = E.newBook(100, "2026-12-04"); b.pos.aave = short(); S.coins = { bitcoin: btc(90), aave: coin(98, 98.4, { id: "aave" }) };
+    E.dailyRun(["bitcoin", "aave"], b, now); assert.deepEqual(b.pos, {}); assert.equal(b.trades[0].coin, "aave"); assert.equal(b.trades[0].price, 98); assert.equal(b.since.d, today);
+  },
+};
 for (const [name, f] of Object.entries(tests)) { f(); console.log("ok  " + name); }
+S.settings.strategy = "btc-trend";
+for (const [name, f] of Object.entries(trendTests)) { f(); console.log("ok  btc-trend " + name); }

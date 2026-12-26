@@ -118,8 +118,8 @@ function longSeries(c, h) {
       } catch (e) { errors.push(`Chart for ${id}: ${e.message}`); }
     }
     if (behind) {
-      // only do the daily run when every watchlist coin has fresh data, so no day is processed with a coin missing
-      const stale = S.watch.filter(id => S.coins[id]?.closes && chartOld(id));
+      // only do the daily run when every coin the bot trades has fresh data, so no day is processed with a coin missing
+      const stale = E.botCoins(S.watch, st).filter(id => S.coins[id]?.closes && chartOld(id));
       // loading the charts takes minutes, so get the live prices again: trades must be booked at the price of this moment
       let live = false;
       if (!stale.length) try { await loadPrices(); live = true; } catch (e) { errors.push("Daily run postponed, no live prices: " + e.message); }
@@ -167,7 +167,7 @@ function longSeries(c, h) {
   const long = Object.fromEntries(S.watch.filter(id => S.coins[id]).map(id => [id, Object.assign({}, S.coins[id], longSeries(S.coins[id], S.hist[id]))]));
   // backtest over the full history (heavy, so once a day here instead of on your phone)
   let lab = null; try { lab = rd("lab.json"); } catch {}
-  if (!lab || needDaily || histMissing || process.env.FORCE_DAILY === "1" || lab.ids !== S.watch.join(",")) {
+  if (!lab || needDaily || histMissing || process.env.FORCE_DAILY === "1" || lab.ids !== S.watch.join(",") || (lab.strategy || "") !== (S.settings.strategy || "")) {
     const t = Date.now(); for (const id of S.watch) if (long[id]) S.coins[id] = long[id];
     const L = E.labData();
     // keep the file small for phones: round numbers, keep the explanation text only on the newest 150 trades
@@ -175,7 +175,7 @@ function longSeries(c, h) {
     const bt = Object.assign({}, L.bt, { pos: {}, equity: L.bt.equity.map(e => ({ d: e.d, v: r(e.v) })),
       trades: tr.map((t, i) => { const o = {}; for (const [k, v] of Object.entries(t)) if (k !== "rules" && (k !== "why" || i >= cut)) o[k] = r(v); return o; }) });
     for (const [id, q] of Object.entries(L.bt.pos)) bt.pos[id] = q;
-    lab = { at: now, ids: S.watch.join(","), bt, btFrom: L.btFrom, hold: L.hold.map(e => ({ d: e.d, v: r(e.v) })), score: L.score, key: "server" };
+    lab = { at: now, ids: S.watch.join(","), strategy: S.settings.strategy || "", bt, btFrom: L.btFrom, hold: L.hold.map(e => ({ d: e.d, v: r(e.v) })), score: L.score, key: "server" };
     wr("lab.json", lab); console.log(`Backtest from ${L.btFrom}: ${((Date.now() - t) / 1000).toFixed(1)}s`);
   }
   wr("desk.json", { at: now, status, paper: st, watchlist: { ids: S.watch }, settings: rd("settings.json"), coins: Object.fromEntries(S.watch.filter(id => S.coins[id]).map(id => [id, Object.assign({}, S.coins[id], cgOnly[id])])), lab });
