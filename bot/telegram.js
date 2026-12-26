@@ -55,7 +55,7 @@ async function summaryText(S, E, st, title) {
     if (an.signal === "BUY") buys.push(sym(S, id)); else if (an.signal === "SELL") sells.push(sym(S, id));
     const p = E.pickTrade(an); if (p && !st.pos[id]) ideas.push(`${sym(S, id)} ${p.type === "spot" ? "spot buy" : p.type + " " + p.lev.toFixed(1) + "×"} (score ${an.score > 0 ? "+" : ""}${an.score})`); }
   lines.push(`Signals: buy ${buys.join(", ") || "none"} · sell/avoid ${sells.join(", ") || "none"}`);
-  lines.push(`Trade setups right now: ${ideas.join(", ") || "none"} <i>(the bot only acts on them at the daily close)</i>`);
+  lines.push(`Trade setups right now: ${ideas.join(", ") || "none"} <i>(the bot only acts on them once a day, right after 00:00 UTC, at the live price)</i>`);
   if (PAGE) lines.push(`\n<a href="${PAGE}">Open Crypto Desk</a>`);
   lines.push(`<i>Paper trading only, not financial advice.</i>`);
   return lines.join("\n");
