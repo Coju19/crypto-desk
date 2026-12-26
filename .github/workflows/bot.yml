@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # the newest state: a run that waited for the one before it must not start from the old data
       - uses: actions/setup-node@v4
         with:
           node-version: 20
