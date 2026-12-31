@@ -1,6 +1,6 @@
 {
  "budget": 100,
- "cash": 84.35813335762859,
+ "cash": 65.61210142778499,
  "equity": [
   {
    "d": "2026-11-23",
@@ -149,14 +149,18 @@
   {
    "d": "2026-12-29",
    "v": 110.4069
+  },
+  {
+   "d": "2026-12-30",
+   "v": 108.6923
   }
  ],
  "funding": -0.45170336441596926,
- "lastDate": "2026-12-29",
+ "lastDate": "2026-12-30",
  "liqs": 0,
  "live": {
-  "at": "2026-12-30T23:30:34.401Z",
-  "v": 111.0554
+  "at": "2026-12-31T00:00:36.778Z",
+  "v": 113.5846
  },
  "pos": {
   "ethena": {
@@ -169,9 +173,26 @@
    "target": 0.14698403660350345,
    "date": "2026-12-28",
    "cost": 26.709978539415403,
-   "last": 0.127041,
+   "last": 0.128844,
    "rules": [
     "x2050",
+    "p50",
+    "macd"
+   ]
+  },
+  "zcash": {
+   "type": "spot",
+   "dir": 1,
+   "lev": 1,
+   "qty": 0.021468484104677832,
+   "entry": 864.543,
+   "stop": 763.112578146302,
+   "target": 1067.4038437073962,
+   "date": "2026-12-30",
+   "cost": 18.746031929843593,
+   "last": 973.35,
+   "rules": [
+    "t200",
     "p50",
     "macd"
    ]
@@ -895,7 +916,25 @@
     "macd"
    ],
    "why": "Buy (score +2): a moderate signal, so a plain spot buy with no leverage. Stop $0.1153, target $0.1470. Rules for: Medium trend (20 vs 50-day avg), Price vs 50-day avg, Momentum (MACD)."
+  },
+  {
+   "date": "2026-12-30",
+   "coin": "zcash",
+   "type": "spot",
+   "side": "open",
+   "lev": 1,
+   "price": 864.543,
+   "usd": 18.560427653310487,
+   "fee": 0.18560427653310488,
+   "stop": 763.112578146302,
+   "target": 1067.4038437073962,
+   "rules": [
+    "t200",
+    "p50",
+    "macd"
+   ],
+   "why": "Buy (score +2): a moderate signal, so a plain spot buy with no leverage. Stop $763.11, target $1,067. Rules for: Long-term trend (price vs 200-day avg), Price vs 50-day avg, Momentum (MACD)."
   }
  ],
- "updatedAt": "2026-12-30T23:30:34.401Z"
+ "updatedAt": "2026-12-31T00:00:36.778Z"
 }
