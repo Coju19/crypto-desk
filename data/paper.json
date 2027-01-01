@@ -163,8 +163,8 @@
  "lastDate": "2026-12-31",
  "liqs": 0,
  "live": {
-  "at": "2027-01-01T05:35:24.838Z",
-  "v": 112.5593
+  "at": "2027-01-01T06:05:19.135Z",
+  "v": 112.6005
  },
  "pos": {
   "ethena": {
@@ -177,7 +177,7 @@
    "target": 0.14698403660350345,
    "date": "2026-12-28",
    "cost": 26.709978539415403,
-   "last": 0.120522,
+   "last": 0.120292,
    "rules": [
     "x2050",
     "p50",
@@ -194,7 +194,7 @@
    "target": 1067.4038437073962,
    "date": "2026-12-30",
    "cost": 18.746031929843593,
-   "last": 1007.05,
+   "last": 1011.22,
    "rules": [
     "t200",
     "p50",
@@ -940,5 +940,5 @@
    "why": "Buy (score +2): a moderate signal, so a plain spot buy with no leverage. Stop $763.11, target $1,067. Rules for: Long-term trend (price vs 200-day avg), Price vs 50-day avg, Momentum (MACD)."
   }
  ],
- "updatedAt": "2027-01-01T05:35:24.838Z"
+ "updatedAt": "2027-01-01T06:05:19.135Z"
 }
