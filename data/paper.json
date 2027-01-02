@@ -1,6 +1,6 @@
 {
  "budget": 100,
- "cash": 65.61210142778499,
+ "cash": 89.58414253253179,
  "equity": [
   {
    "d": "2026-11-23",
@@ -167,27 +167,10 @@
  "lastDate": "2027-01-01",
  "liqs": 0,
  "live": {
-  "at": "2027-01-02T06:35:17.377Z",
-  "v": 109.7243
+  "at": "2027-01-02T06:50:25.332Z",
+  "v": 108.9805
  },
  "pos": {
-  "ethena": {
-   "type": "spot",
-   "dir": 1,
-   "lev": 1,
-   "qty": 210.14695538370734,
-   "entry": 0.125843,
-   "stop": 0.11527248169824829,
-   "target": 0.14698403660350345,
-   "date": "2026-12-28",
-   "cost": 26.709978539415403,
-   "last": 0.117699,
-   "rules": [
-    "x2050",
-    "p50",
-    "macd"
-   ]
-  },
   "zcash": {
    "type": "spot",
    "dir": 1,
@@ -198,7 +181,7 @@
    "target": 1067.4038437073962,
    "date": "2026-12-30",
    "cost": 18.746031929843593,
-   "last": 902.63,
+   "last": 903.48,
    "rules": [
     "t200",
     "p50",
@@ -942,7 +925,27 @@
     "macd"
    ],
    "why": "Buy (score +2): a moderate signal, so a plain spot buy with no leverage. Stop $763.11, target $1,067. Rules for: Long-term trend (price vs 200-day avg), Price vs 50-day avg, Momentum (MACD)."
+  },
+  {
+   "date": "2027-01-02",
+   "coin": "ethena",
+   "type": "spot",
+   "side": "close",
+   "lev": 1,
+   "price": 0.115225,
+   "usd": 24.214182934087678,
+   "fee": 0.24214182934087677,
+   "pnl": -2.737937434668602,
+   "liq": false,
+   "days": 5,
+   "why": "Stop-loss hit: price $0.1152 (live check 06:50 UTC)",
+   "rules": [
+    "x2050",
+    "p50",
+    "macd"
+   ],
+   "live": true
   }
  ],
- "updatedAt": "2027-01-02T06:35:17.377Z"
+ "updatedAt": "2027-01-02T06:50:25.332Z"
 }
