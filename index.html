@@ -411,12 +411,12 @@ async function refreshLive(onlyIds){
       const doc={id:m.id,symbol:m.symbol,name:m.name,price:m.current_price,mcap:m.market_cap,rank:m.market_cap_rank,vol:m.total_volume,
         high24:m.high_24h,low24:m.low_24h,ch24:m.price_change_percentage_24h_in_currency,ch7:m.price_change_percentage_7d_in_currency,
         ch30:m.price_change_percentage_30d_in_currency,circ:m.circulating_supply,total:m.total_supply,max:m.max_supply,ath:m.ath,athDate:m.ath_date,
-        updatedAt:now,source:"CoinGecko",t0:old.t0,closes:old.closes,vols:old.vols||null,chartAt:old.chartAt||null};
-      const stale=!old.closes||!old.chartAt||(Date.now()-new Date(old.chartAt).getTime())>(window.__deskServer?30:6)*3600e3;
+        updatedAt:now,priceAt:m.last_updated,source:"CoinGecko",t0:old.t0,closes:old.closes,vols:old.vols||null,chartAt:old.chartAt||null};
+      const stale=!old.closes||!old.chartAt||(Date.now()-new Date(old.chartAt).getTime())>(window.__deskServer?30:6)*3600e3||(!window.__deskServer&&old.chartAt.slice(0,10)<today());
       if(stale){
         S.msg=`Fetching 1-year chart for ${m.name}…`; render(); await sleep(1500);
         const ch=await browserGet(`${CG}/coins/${encodeURIComponent(m.id)}/market_chart?vs_currency=usd&days=365&interval=daily`);
-        if(ch?.prices?.length){ doc.t0=Math.round(ch.prices[0][0]/1000); doc.closes=ch.prices.map(p=>+(+p[1]).toPrecision(6)); doc.vols=(ch.total_volumes||[]).map(v=>+(v[1]/1e6).toPrecision(3)); doc.chartAt=now; }
+        if(ch?.prices?.length){ Object.assign(doc,dailyChart(ch)); doc.chartAt=now; }
       } else if(doc.closes){
         const c=doc.closes.slice(), idx=Math.floor((Date.now()/1000-doc.t0)/86400);
         const vv=(old.vols||[]).slice(), vt=+(m.total_volume/1e6).toPrecision(3);
@@ -455,6 +455,21 @@ async function removeCoin(id){ if(!S.db) return; const ids=S.watch.filter(x=>x!=
 const RULENAME={t200:"Long-term trend (price vs 200-day avg)",x2050:"Medium trend (20 vs 50-day avg)",p50:"Price vs 50-day avg",macd:"Momentum (MACD)",rsi:"RSI oversold / overbought",whale:"Whale activity (heavy-volume days)"};
 const dayKey=sec=>new Date(sec*1000).toISOString().slice(0,10);
 const yesterday=()=>new Date(Date.now()-864e5).toISOString().slice(0,10);
+/* CoinGecko's daily chart as one value per UTC day. The first point of a day is its 00:00 price; right after midnight the reply
+   can hold both today's 00:00 price and the current price, which must not be counted as two days. */
+function dailyChart(ch){
+  const day=ms=>Math.floor(ms/864e5), vol=new Map(); for(const [ms,v] of ch.total_volumes||[]) if(!vol.has(day(ms))) vol.set(day(ms),v);
+  const d0=day(ch.prices[0][0]), closes=[], vols=[];
+  for(const [ms,p] of ch.prices){ const i=day(ms)-d0; if(i<closes.length) continue;
+    while(closes.length<i){ closes.push(closes.at(-1)); vols.push(vols.at(-1)); } // fill a missing day
+    closes.push(+(+p).toPrecision(6)); vols.push(+((vol.get(day(ms))||0)/1e6).toPrecision(3)); }
+  return {t0:d0*86400,closes,vols:vol.size?vols:[]};
+}
+/* The coin's live price, or null when it is missing or older than 10 minutes. The bot never trades on an older price. */
+function freshPrice(c, now=Date.now()){
+  const ok=t=>t&&now-new Date(t).getTime()<10*60e3;
+  return c?.price>0&&ok(c.updatedAt)&&(!c.priceAt||ok(c.priceAt)) ? c.price : null;
+}
 function seriesFor(ids){ const out={}; for(const id of ids){ const c=S.coins[id]; if(!c?.closes?.length||!c.t0) continue;
   const dates=c.closes.map((_,i)=>dayKey(c.t0+i*86400)); out[id]={c,dates,idx:new Map(dates.map((d,i)=>[d,i]))}; } return out; }
 /* Combined bot: for each trade it picks a spot buy, a leveraged long or a short (paper only, max 5x).
@@ -479,47 +494,61 @@ function pickTrade(an){
   }
   return null;
 }
-function simulate(ids, st, fromDate, toDate){
+/* Without `live` this is the backtest: each day's signal and trades use that day's 00:00 UTC price.
+   With live={date,prices,at} it is the paper bot: on live.date both the signal and the trades use the live price, and a coin without one
+   is left alone. Days before live.date were missed; nobody was there to trade, so they only book funding and stops, targets and
+   liquidations of positions that were already open. */
+function simulate(ids, st, fromDate, toDate, live){
   const ser=seriesFor(ids), fee=(+S.settings.feePct||0)/100, risk=(+S.settings.riskPct||2)/100;
   const dates=[...new Set(Object.values(ser).flatMap(s=>s.dates))].filter(d=>d>fromDate&&d<=toDate).sort();
   st.liqs=st.liqs||0; st.funding=st.funding||0;
+  let stamp={}; // on the live day, trades also record the exact time
   const close=(id,pos,D,p,why,liq)=>{ const t=posType(pos); let back,f;
     if(t==="spot"){ const gross=pos.qty*p; f=gross*fee; back=gross-f; }
     else { const notional=pos.qty*p; f=notional*(liq?LEV.liqFee:LEV.fee); back=Math.max(0,pos.margin+pos.dir*(p-pos.entry)*pos.qty-f); if(liq) st.liqs++; }
     st.cash+=back;
-    st.trades.push({date:D,coin:id,type:t,side:"close",lev:pos.lev||1,price:p,usd:pos.qty*p,fee:f,pnl:back-pos.cost,liq:!!liq,days:daysBetween(pos.date,D),why,rules:pos.rules||[]});
+    st.trades.push({date:D,coin:id,type:t,side:"close",lev:pos.lev||1,price:p,usd:pos.qty*p,fee:f,pnl:back-pos.cost,liq:!!liq,days:daysBetween(pos.date,D),why,rules:pos.rules||[],...stamp});
     delete st.pos[id]; };
   for(const D of dates){
+    const isLive=!!live&&D===live.date, missed=!!live&&D<live.date, atTxt=isLive?` Opened at the live price, ${live.at.slice(11,16)} UTC.`:""; stamp=isLive?{at:live.at}:{};
     for(const id of ids){ const s=ser[id]; if(!s) continue; const i=s.idx.get(D); if(i==null) continue;
-      const p=s.c.closes[i]; let pos=st.pos[id];
+      const p=isLive?live.prices[id]:s.c.closes[i]; if(!(p>0)) continue; let pos=st.pos[id];
       if(pos){ pos.last=p;
         if(posType(pos)!=="spot"){ const f=pos.qty*p*LEV.fundDay*pos.dir; pos.margin-=f; st.funding+=f;
           if(pos.dir*(p-pos.liq)<=0 || pos.margin+pos.dir*(p-pos.entry)*pos.qty<=0){
             close(id,pos,D,p,`Liquidated at ${usd(p)}: the move against this ${pos.lev.toFixed(1)}× ${pos.dir>0?"long":"short"} used up the margin.`,true); continue; } } }
       if(i<59) continue;
-      const an=analyze({closes:s.c.closes.slice(0,i+1),vols:s.c.vols&&s.c.vols.slice(0,i+1)}); if(!an) continue;
+      const an=analyze({closes:[...s.c.closes.slice(0,i),p],vols:s.c.vols&&s.c.vols.slice(0,i+1)}); if(!an) continue;
       pos=st.pos[id];
       if(pos){ const d=pos.dir||1; let why="";
         if(d*(p-pos.stop)<=0) why=`Stop-loss hit at ${usd(pos.stop)}`; else if(d*(p-pos.target)>=0) why=`Target reached at ${usd(pos.target)}`;
-        else if(d>0&&an.signal==="SELL") why=`Signal turned to sell (score ${an.score})`; else if(d<0&&an.signal==="BUY") why=`Signal turned to buy (score +${an.score})`;
+        else if(missed) why=""; else if(d>0&&an.signal==="SELL") why=`Signal turned to sell (score ${an.score})`; else if(d<0&&an.signal==="BUY") why=`Signal turned to buy (score +${an.score})`;
         if(why) close(id,pos,D,p,why,false); }
-      if(st.pos[id]) continue;
+      if(st.pos[id]||missed) continue;
       const pick=pickTrade(an); if(!pick) continue;
       const eq=st.cash+Object.values(st.pos).reduce((a,q)=>a+posValue(q),0);
       const dir=pick.type==="short"?-1:1, up=an.rules.filter(r=>r.m*dir>0).map(r=>r.k);
       const stop=p*(1-dir*an.stopPct), target=p*(1+dir*2*an.stopPct), ruleTxt=`${dir>0?"Rules for":"Rules against"}: ${up.map(k=>RULENAME[k]).join(", ")}.`;
       if(pick.type==="spot"){ const size=Math.min(eq*risk/an.stopPct, eq*0.3, st.cash/(1+fee)); if(size<1) continue; const f=size*fee; st.cash-=size+f;
         st.pos[id]={type:"spot",dir:1,lev:1,qty:size/p,entry:p,stop,target,date:D,cost:size+f,last:p,rules:up};
-        st.trades.push({date:D,coin:id,type:"spot",side:"open",lev:1,price:p,usd:size,fee:f,stop,target,rules:up,why:`${pick.why} Stop ${usd(stop)}, target ${usd(target)}. ${ruleTxt}`});
+        st.trades.push({date:D,coin:id,type:"spot",side:"open",lev:1,price:p,usd:size,fee:f,stop,target,rules:up,...stamp,why:`${pick.why} Stop ${usd(stop)}, target ${usd(target)}. ${ruleTxt}${atTxt}`});
       } else { const lev=pick.lev; let notional=Math.min(eq*risk/an.stopPct, eq*0.3*lev); const margin=Math.min(notional/lev, st.cash/(1+lev*LEV.fee)); if(margin<1) continue;
         notional=margin*lev; const openFee=notional*LEV.fee, liq=p*(1-dir*(1/lev-LEV.mm)); st.cash-=margin+openFee;
         st.pos[id]={type:pick.type,dir,lev,qty:notional/p,entry:p,margin,openFee,cost:margin+openFee,stop,target,liq,date:D,last:p,rules:up};
-        st.trades.push({date:D,coin:id,type:pick.type,side:"open",lev,price:p,usd:notional,margin,fee:openFee,stop,target,liqPrice:liq,rules:up,
-          why:`${pick.why} ${usd(margin,2)} of margin controls ${usd(notional,2)}. Stop ${usd(stop)}, target ${usd(target)}, liquidation ${usd(liq)}. ${ruleTxt}`}); }
+        st.trades.push({date:D,coin:id,type:pick.type,side:"open",lev,price:p,usd:notional,margin,fee:openFee,stop,target,liqPrice:liq,rules:up,...stamp,
+          why:`${pick.why} ${usd(margin,2)} of margin controls ${usd(notional,2)}. Stop ${usd(stop)}, target ${usd(target)}, liquidation ${usd(liq)}. ${ruleTxt}${atTxt}`}); }
     }
     st.equity.push({d:D,v:+(st.cash+Object.values(st.pos).reduce((a,q)=>a+posValue(q),0)).toFixed(4)}); st.lastDate=D;
   }
   return st;
+}
+/* The paper bot's daily run, just after 00:00 UTC. The day that just closed is in the chart up to today's 00:00 point, and trades are
+   booked at the live price of this moment. Needs charts that include today; returns the coins skipped for lack of a fresh price. */
+function dailyRun(ids, st, now=Date.now()){
+  const at=new Date(now).toISOString(), date=at.slice(0,10), prices={}, skipped=[];
+  for(const id of ids){ const p=freshPrice(S.coins[id],now); if(p) prices[id]=p; else skipped.push(id); }
+  simulate(ids,st,st.lastDate,date,{date,prices,at});
+  return skipped;
 }
 function newBook(budget,lastDate){ return {budget,cash:budget,pos:{},trades:[],equity:[],lastDate}; }
 function statsOf(st){
@@ -548,7 +577,7 @@ function labData(){
   return LAB;
 }
 /* Live check: between daily closes, close open paper positions that hit stop, target or liquidation on live prices.
-   New trades still open only once a day at the daily close. prices = {coinId: price}, at = ISO time of the prices. */
+   New trades still open only once a day, right after the daily close (see dailyRun). prices = {coinId: price}, at = ISO time of the prices. */
 function liveCheck(st, prices, at){
   const fee=(+S.settings.feePct||0)/100, closed=[], D=String(at).slice(0,10), hm=String(at).slice(11,16)+" UTC";
   st.liqs=st.liqs||0;
@@ -574,16 +603,19 @@ async function paperLiveCheck(){
   S.liveBusy=false;
 }
 async function paperCatchUp(){
-  if(!S.db||!S.paper||S.paperBusy) return; const y=yesterday(); if(S.paper.lastDate>=y) return;
+  if(window.__deskServer) return; // the bot on GitHub does this
+  if(!S.db||!S.paper||S.paperBusy) return; const d=today(); if(S.paper.lastDate>=d) return;
   const ids=S.watch.filter(id=>S.coins[id]?.closes); if(!ids.length) return;
+  // wait for a refresh when a chart does not reach today yet or a price is not live
+  const ser=seriesFor(ids); if(ids.some(id=>!ser[id]?.idx.has(d)||!freshPrice(S.coins[id]))) return;
   S.paperBusy=true;
-  try{ const st=JSON.parse(JSON.stringify(S.paper)); const before=st.lastDate; simulate(ids,st,before,y);
+  try{ const st=JSON.parse(JSON.stringify(S.paper)); const before=st.lastDate; dailyRun(ids,st);
     if(st.lastDate!==before){ st.equity=st.equity.slice(-400); st.updatedAt=new Date().toISOString(); await S.db.doc("paper/state").set(st); } }
   catch(e){ S.err="The paper bot could not update: "+(e?.message||"unknown error"); render(); }
   S.paperBusy=false;
 }
-async function paperStart(){ if(!S.db) return; const d=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
-  const st=newBook(+S.settings.budget||100,d); st.startDate=yesterday(); await S.db.doc("paper/state").set(st); }
+async function paperStart(){ if(!S.db) return;
+  const st=newBook(+S.settings.budget||100,yesterday()); st.startDate=today(); await S.db.doc("paper/state").set(st); }
 function equitySVG(lines,budget){
   const W=800,H=170,pl=6,pr=64,pt=8,pb=22, all=lines.flatMap(l=>l.pts.map(p=>p.v)).concat([budget]); let mn=Math.min(...all), mx=Math.max(...all); const pad=(mx-mn)*.08||1; mn-=pad; mx+=pad;
   const n=Math.max(...lines.map(l=>l.pts.length)); if(n<2) return "";
@@ -619,9 +651,9 @@ function renderLab(){
       ${P.equity.length>1?equitySVG([{pts:P.equity,color:"var(--accent)"}],P.budget):""}
       ${Object.entries(P.pos||{}).map(([id,q])=>posLine(id,q)).join("")}
       ${P.trades.length?byTypeHTML(ps):""}
-      ${P.trades.length?`<div class="tbl"><table>${TRADE_HEAD}<tbody>${tradeRows(P.trades)}</tbody></table></div>`:`<div class="small muted">No trades yet. The bot checks every coin on your watchlist once per day at the daily close. Score +2 means a spot buy, +3 or more a leveraged long (up to 5×), −3 or less a short. Anything in between means it waits in cash.</div>`}
-      ${P.live?`<div class="small">Live check ${esc(ago(P.live.at))}: worth <b>${usd(P.live.v,2)}</b> (${pct((P.live.v/P.budget-1)*100,2)}). Stops, targets and liquidations are checked on live prices every hour; new trades open only at the daily close.</div>`:""}
-      <div class="small muted">Started ${esc(P.startDate||"")}, last checked day ${esc(P.lastDate)}. It checks the days it missed whenever you open this page, so it never skips a day; open it at least every few months. ${S.confirmReset?`<button data-preset="yes">Reset to ${usd(budget,0)}</button> <button data-preset="no">Keep</button>`:`<button class="linkbtn" data-preset="ask">Reset paper bot</button>`}</div>`;
+      ${P.trades.length?`<div class="tbl"><table>${TRADE_HEAD}<tbody>${tradeRows(P.trades)}</tbody></table></div>`:`<div class="small muted">No trades yet. The bot checks every coin on your watchlist once per day, right after the daily close (00:00 UTC), and opens at the live price. Score +2 means a spot buy, +3 or more a leveraged long (up to 5×), −3 or less a short. Anything in between means it waits in cash.</div>`}
+      ${P.live?`<div class="small">Live check ${esc(ago(P.live.at))}: worth <b>${usd(P.live.v,2)}</b> (${pct((P.live.v/P.budget-1)*100,2)}). Stops, targets and liquidations are checked on live prices every hour; new trades open once a day, right after the daily close, at the live price.</div>`:""}
+      <div class="small muted">Started ${esc(P.startDate||"")}, last checked day ${esc(P.lastDate)}. On days it missed it opens nothing; it only checks stops, targets and liquidations of open trades. ${S.confirmReset?`<button data-preset="yes">Reset to ${usd(budget,0)}</button> <button data-preset="no">Keep</button>`:`<button class="linkbtn" data-preset="ask">Reset paper bot</button>`}</div>`;
   const best=L.score.filter(s=>s.acc!=null)[0], worst=L.score.filter(s=>s.acc!=null).at(-1);
   el.innerHTML=`
     <div><h2>Strategy lab</h2><div class="small muted">Test the rules with fake money before using real money. One bot picks per trade between a spot buy, a leveraged long and a short (max 5×). Score +2: spot buy. Score +3 or more with RSI under 65: leveraged long. Score −3 or less (not already oversold): short. Leverage is set so the stop-loss hits well before liquidation, and each trade risks the same share of the account as a spot trade. Leveraged trades here are fake money only.</div></div>

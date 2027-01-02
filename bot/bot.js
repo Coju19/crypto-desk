@@ -3,7 +3,7 @@
 // Every run:
 //   1. fetches live prices for the watchlist from CoinGecko (one request),
 //   2. if the 1-year daily charts are older than 20 hours, or the bot is behind a day, refreshes them
-//      (paced, with retries) and lets the bot process every finished day: this is where NEW trades open,
+//      (paced, with retries), fetches live prices again and does the daily run: this is where NEW trades open, at the live price,
 //   3. runs the live check: closes open positions that hit their stop, target or liquidation price,
 //   4. writes data/paper.json, data/coins/*.json, data/status.json and data/desk.json (what the page reads).
 // The trading rules are the page's own engine, read straight out of index.html, so page and bot always agree.
@@ -13,14 +13,7 @@ const rd = p => JSON.parse(fs.readFileSync(path.join(DATA, p), "utf8"));
 const wr = (p, v, pretty) => fs.writeFileSync(path.join(DATA, p), JSON.stringify(v, null, pretty ? 1 : 0) + "\n");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// ---- load the engine from the page ----
-const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-const pageScript = html.split("<script>").map(s => s.split("</script>")[0]).find(s => s.includes("const HOST ="));
-if (!pageScript) throw new Error("Could not find the Crypto Desk engine in index.html");
-const engine = pageScript.split("/* ---------- rendering")[0]
-  .replace("const S = ", "globalThis.S = ").replace("const $ =", "globalThis.$ =");
-globalThis.window = {}; // the page checks window.__deskServer; empty here
-(0, eval)(engine + "\n;globalThis.E={simulate,liveCheck,yesterday,analyze,posValue,pickTrade,labData,LAB};");
+const { S, E } = require("./engine"); // the trading rules, read from index.html
 
 // ---- CoinGecko ----
 const CG = "https://api.coingecko.com/api/v3";
@@ -88,27 +81,31 @@ function longSeries(c, h) {
   S.hist = {}; for (const id of S.watch) { try { S.hist[id] = rd(`history/${id}.json`); } catch {} }
 
   // 1. live prices and stats
-  const mk = await cg(`/coins/markets?vs_currency=usd&ids=${S.watch.map(encodeURIComponent).join(",")}&price_change_percentage=24h,7d,30d`);
-  const prices = {};
-  for (const m of mk) {
-    const old = S.coins[m.id] || {};
-    const c = Object.assign(old, { id: m.id, symbol: m.symbol, name: m.name, price: m.current_price, mcap: m.market_cap, rank: m.market_cap_rank, vol: m.total_volume,
-      high24: m.high_24h, low24: m.low_24h, ch24: m.price_change_percentage_24h_in_currency, ch7: m.price_change_percentage_7d_in_currency,
-      ch30: m.price_change_percentage_30d_in_currency, circ: m.circulating_supply, total: m.total_supply, max: m.max_supply, ath: m.ath, athDate: m.ath_date,
-      updatedAt: now, source: "CoinGecko" });
-    // keep today's point in the chart = live price (same as the page does)
-    if (c.closes && c.t0) { const idx = Math.floor((Date.now() / 1000 - c.t0) / 86400); if (idx === c.closes.length - 1) c.closes[idx] = +(+m.current_price).toPrecision(6); }
-    S.coins[m.id] = c; prices[m.id] = m.current_price;
+  let prices = {}, pricesAt = now;
+  async function loadPrices() {
+    const mk = await cg(`/coins/markets?vs_currency=usd&ids=${S.watch.map(encodeURIComponent).join(",")}&price_change_percentage=24h,7d,30d`);
+    prices = {}; pricesAt = new Date().toISOString();
+    for (const m of mk) {
+      const old = S.coins[m.id] || {};
+      const c = Object.assign(old, { id: m.id, symbol: m.symbol, name: m.name, price: m.current_price, mcap: m.market_cap, rank: m.market_cap_rank, vol: m.total_volume,
+        high24: m.high_24h, low24: m.low_24h, ch24: m.price_change_percentage_24h_in_currency, ch7: m.price_change_percentage_7d_in_currency,
+        ch30: m.price_change_percentage_30d_in_currency, circ: m.circulating_supply, total: m.total_supply, max: m.max_supply, ath: m.ath, athDate: m.ath_date,
+        updatedAt: pricesAt, priceAt: m.last_updated, source: "CoinGecko" });
+      // keep today's point in the chart = live price (same as the page does)
+      if (c.closes && c.t0) { const idx = Math.floor((Date.now() / 1000 - c.t0) / 86400); if (idx === c.closes.length - 1) c.closes[idx] = +(+m.current_price).toPrecision(6); }
+      S.coins[m.id] = c; prices[m.id] = m.current_price;
+    }
   }
+  await loadPrices();
   const missing = S.watch.filter(id => !prices[id]); if (missing.length) errors.push("No price from CoinGecko for: " + missing.join(", "));
 
-  // 2. daily charts + new trades on the daily close
-  const y = E.yesterday();
-  const behind = st.lastDate < y, dayStart = Date.parse(now.slice(0, 10) + "T00:00:00Z");
-  // a chart is old after 20 hours, or when a new day has closed since it was fetched and the bot still has to process that day
+  // 2. daily charts + new trades, once a day after the daily close (00:00 UTC)
+  const day = now.slice(0, 10);
+  const behind = st.lastDate < day, dayStart = Date.parse(day + "T00:00:00Z");
+  // a chart is old after 20 hours, or when it was fetched before today's 00:00 UTC and the daily run is still to do
   const chartOld = id => { const c = S.coins[id]; if (!c?.closes || !c.chartAt) return true; const t = new Date(c.chartAt).getTime();
     return Date.now() - t > 20 * 3600e3 || (behind && t < dayStart); };
-  const needDaily = st.lastDate < y || S.watch.some(chartOld) || process.env.FORCE_DAILY === "1";
+  const needDaily = behind || S.watch.some(chartOld) || process.env.FORCE_DAILY === "1";
   let newTrades = [], dailyRan = false;
   if (needDaily) {
     for (const id of S.watch) {
@@ -117,17 +114,20 @@ function longSeries(c, h) {
         await sleep(KEY ? 2500 : 7000);
         const ch = await cg(`/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=365&interval=daily`);
         if (ch?.prices?.length) { const c = S.coins[id] || (S.coins[id] = { id });
-          c.t0 = Math.round(ch.prices[0][0] / 1000); c.closes = ch.prices.map(p => +(+p[1]).toPrecision(6));
-          c.vols = (ch.total_volumes || []).map(v => +(v[1] / 1e6).toPrecision(3)); c.chartAt = now; }
+          Object.assign(c, E.dailyChart(ch)); c.chartAt = now; }
       } catch (e) { errors.push(`Chart for ${id}: ${e.message}`); }
     }
-    if (st.lastDate < y) {
-      // only run the day logic when every watchlist coin has fresh data, so no day is processed with a coin missing
+    if (behind) {
+      // only do the daily run when every watchlist coin has fresh data, so no day is processed with a coin missing
       const stale = S.watch.filter(id => S.coins[id]?.closes && chartOld(id));
+      // loading the charts takes minutes, so get the live prices again: trades must be booked at the price of this moment
+      let live = false;
+      if (!stale.length) try { await loadPrices(); live = true; } catch (e) { errors.push("Daily run postponed, no live prices: " + e.message); }
       if (stale.length) errors.push("Waiting for fresh charts before the daily run: " + stale.join(", "));
-      else {
+      else if (live && pricesAt.slice(0, 10) === day) { // past midnight by now? then the next run does the new day
         const n0 = st.trades.length, before = st.lastDate;
-        E.simulate(S.watch.filter(id => S.coins[id]?.closes), st, before, y);
+        const skipped = E.dailyRun(S.watch.filter(id => S.coins[id]?.closes), st, Date.parse(pricesAt));
+        if (skipped.length) errors.push("No fresh live price, so not traded today: " + skipped.join(", "));
         st.equity = st.equity.slice(-400); newTrades = st.trades.slice(n0); dailyRan = true;
         console.log(`Daily run ${before} -> ${st.lastDate}: ${newTrades.length} new trade events`);
       }
@@ -140,7 +140,7 @@ function longSeries(c, h) {
     try { S.hist[id] = await updateHistory(id, c.symbol); } catch (e) { errors.push(`History for ${id}: ${e.message}`); } }
 
   // 3. live check (stops, targets, liquidations) on live prices
-  const closed = E.liveCheck(st, prices, now);
+  const closed = E.liveCheck(st, prices, pricesAt);
   st.updatedAt = now;
 
   // Telegram (only when the TELEGRAM_BOT_TOKEN secret is set)
